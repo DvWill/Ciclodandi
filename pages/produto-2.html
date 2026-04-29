@@ -1,0 +1,409 @@
+﻿<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bike Branca Aro Roxo - Ciclodandi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+  html, body { height: 100%; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Sora', sans-serif; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #e85d04, #dc2f02);
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover { box-shadow: 0 10px 30px rgba(232,93,4,0.3); }
+
+  .filter-group { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+  <link rel="stylesheet" href="../assets/css/light-theme.css">
+</head>
+<body class="h-full site-light-theme" style="background:#0a0a0a; color:#e8e8e8;">
+  <div id="app" class="w-full">
+    <!-- Toast -->
+    <div id="toast" class="toast" style="background:linear-gradient(135deg,#e85d04,#dc2f02);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="toast-icon" aria-hidden="true"><i data-lucide="shopping-bag" style="width:18px;height:18px;color:#fff;"></i></span>
+        <span id="toast-msg">Item adicionado ao carrinho!</span>
+      </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 w-full z-50" style="background:rgba(10,10,10,0.95); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-20">
+        <a href="../index.html" class="flex items-center gap-2 hover:opacity-80 transition">
+          <img src="../assets/images/branding/logo-ciclodandi-cropped.png" alt="Ciclodandi" class="site-brand-logo site-brand-logo-nav" decoding="async">
+          <span class="sr-only">Ciclodandi</span>
+        </a>
+        <div class="flex items-center gap-4">
+          <button onclick="toggleCart()" class="relative p-2 rounded-full transition" style="color:#b0b0b0;" onmouseenter="this.style.color='#e85d04'" onmouseleave="this.style.color='#b0b0b0'">
+            <i data-lucide="shopping-bag" style="width:22px;height:22px;"></i>
+            <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center" style="background:#e85d04; color:#fff; display:none;">0</span>
+          </button>
+          <button type="button" data-theme-toggle onclick="toggleTheme()" class="theme-toggle-btn">
+            <span data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon-star" style="width:18px;height:18px;"></i></span>
+            <span data-theme-toggle-text class="theme-toggle-text hidden sm:inline">Modo escuro</span>
+          </button>
+          <a href="../index.html" class="px-4 py-2 rounded-lg transition" style="color:#b0b0b0; border:1px solid rgba(255,255,255,0.1);" onmouseenter="this.style.borderColor='#e85d04'; this.style.color='#e85d04'" onmouseleave="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.color='#b0b0b0'">
+            ← Voltar
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-24 pb-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <!-- Product Header -->
+        <div class="grid lg:grid-cols-2 gap-12 mb-20">
+          <!-- Product Image -->
+          <div class="product-media-carousel" aria-label="Galeria do produto">
+            <div class="product-media-stage product-page-media-frame" style="background:linear-gradient(135deg, rgba(232,93,4,0.08), rgba(26,26,46,0.5)); border-radius:24px; padding:24px;">
+              <button type="button" class="product-media-arrow product-media-arrow-prev" onclick="changeProductMedia(-1)" aria-label="Mídia anterior">
+                <i data-lucide="chevron-left" style="width:20px;height:20px;"></i>
+              </button>
+              <button type="button" class="product-media-arrow product-media-arrow-next" onclick="changeProductMedia(1)" aria-label="Próxima mídia">
+                <i data-lucide="chevron-right" style="width:20px;height:20px;"></i>
+              </button>
+
+              <div class="product-media-slide active" data-media-slide="0">
+                <img src="../assets/images/products/bike-branca-aro-roxo.png" alt="Bike Branca Aro Roxo" class="product-page-media-image" decoding="async">
+              </div>
+
+              <div class="product-media-slide" data-media-slide="1">
+                <video controls preload="metadata" poster="../assets/images/products/bike-branca-aro-roxo.png" class="product-page-video" id="product-main-video">
+                  <source src="../assets/videos/products/bike-branca-aro-roxo.mp4" type="video/mp4">
+                  Seu navegador não suporta vídeo em HTML5.
+                </video>
+              </div>
+            </div>
+
+            <div class="product-media-thumbs" role="tablist" aria-label="Selecionar mídia do produto">
+              <button type="button" class="product-media-thumb active" data-media-thumb="0" onclick="setProductMedia(0)" aria-label="Ver foto do produto">
+                <img src="../assets/images/products/bike-branca-aro-roxo.png" alt="Miniatura da bike branca aro roxo" class="product-media-thumb-image" decoding="async">
+                <span>Foto</span>
+              </button>
+              <button type="button" class="product-media-thumb" data-media-thumb="1" onclick="setProductMedia(1)" aria-label="Ver vídeo do produto">
+                <span class="product-media-thumb-video">
+                  <i data-lucide="play" style="width:16px;height:16px;"></i>
+                </span>
+                <span>Vídeo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Details -->
+          <div>
+            <div class="mb-6">
+              <span class="text-xs font-bold px-3 py-1.5 rounded-full" style="background:rgba(232,93,4,0.15); color:#e85d04;">NOVA</span>
+            </div>
+            
+            <h1 class="text-4xl font-black mb-2" style="font-family:'Outfit',sans-serif; color:#fff;">Bike Branca Aro Roxo</h1>
+            <p class="text-sm mb-6" style="color:#6a6a7a;">Modelo esportivo com suspensão dianteira e visual exclusivo.</p>
+
+            <!-- Rating -->
+            <div class="flex items-center gap-2 mb-8">
+              <span style="color:#e85d04;">★★★★★</span>
+              <span style="color:#6a6a7a;">Disponível na loja e pronta para pedalar</span>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-8">
+              <div class="text-5xl font-black mb-2" style="color:#fff;">R$ 6.899</div>
+              <div class="text-sm font-semibold mt-2" style="color:#22c55e;">Consulte disponibilidade e condições na loja</div>
+            </div>
+
+            <!-- Specifications -->
+            <div class="grid grid-cols-2 gap-4 mb-8" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:20px;">
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:#b0b0b0;">QUADRO</div>
+                <div class="text-sm" style="color:#fff;">Branco esportivo</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:#b0b0b0;">SUSPENSÃO</div>
+                <div class="text-sm" style="color:#fff;">Dianteira</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:#b0b0b0;">FREIO</div>
+                <div class="text-sm" style="color:#fff;">Disco</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:#b0b0b0;">ESTILO</div>
+                <div class="text-sm" style="color:#fff;">Aros roxos</div>
+              </div>
+            </div>
+
+            <!-- Add to Cart -->
+            <button onclick="addToCart()" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg mb-3">
+              <i data-lucide="shopping-bag" style="width:20px;height:20px; margin-right:8px; display:inline-block;"></i>
+              Adicionar ao Carrinho
+            </button>
+
+            <button onclick="showToast('Produto adicionado aos favoritos!', 'heart')" class="w-full py-3 rounded-xl font-semibold transition" style="border:1px solid rgba(255,255,255,0.1); color:#b0b0b0; background:rgba(255,255,255,0.02);" onmouseenter="this.style.borderColor='#e85d04'; this.style.color='#e85d04'" onmouseleave="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.color='#b0b0b0'">
+              <i data-lucide="heart" style="width:18px;height:18px; margin-right:8px; display:inline-block;"></i>
+              Adicionar aos Favoritos
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters and Related Products -->
+        <div class="grid lg:grid-cols-4 gap-8">
+          <!-- Product Highlights -->
+          <div>
+            <h3 class="text-lg font-black mb-6" style="font-family:'Outfit',sans-serif; color:#fff;">Informações Rápidas</h3>
+            <div class="filter-group rounded-xl p-5 mb-4">
+              <h4 class="font-semibold mb-4" style="color:#fff; font-size:14px;">DESTAQUES</h4>
+              <ul style="color:#8a8a9a; font-size:13px; line-height:1.8;">
+                <li>• Visual branco com aros roxos</li>
+                <li>• Suspensão dianteira</li>
+                <li>• Freios a disco</li>
+              </ul>
+            </div>
+
+            <div class="filter-group rounded-xl p-5 mb-4">
+              <h4 class="font-semibold mb-4" style="color:#fff; font-size:14px;">USO INDICADO</h4>
+              <ul style="color:#8a8a9a; font-size:13px; line-height:1.8;">
+                <li>• Pedal urbano</li>
+                <li>• Lazer e passeios</li>
+                <li>• Visual diferenciado</li>
+              </ul>
+            </div>
+
+            <div class="filter-group rounded-xl p-5 mb-4">
+              <h4 class="font-semibold mb-4" style="color:#fff; font-size:14px;">CATÁLOGO</h4>
+              <ul style="color:#8a8a9a; font-size:13px; line-height:1.8;">
+                <li>• Produto 2 da coleção</li>
+                <li>• Mídia com foto e vídeo</li>
+                <li>• Consulte opções disponíveis</li>
+              </ul>
+            </div>
+
+            <div class="filter-group rounded-xl p-5">
+              <h4 class="font-semibold mb-4" style="color:#fff; font-size:14px;">DISPONIBILIDADE</h4>
+              <ul style="color:#8a8a9a; font-size:13px; line-height:1.8;">
+                <li>• Em exibição na loja</li>
+                <li>• Pronta para pedalar</li>
+                <li>• Confirme estoque atual</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Product Description and Specs -->
+          <div class="lg:col-span-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+              <!-- Description -->
+              <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:24px;">
+                <h3 class="font-black mb-4" style="font-family:'Outfit',sans-serif; color:#fff; font-size:18px;">Descrição</h3>
+                <p style="color:#8a8a9a; line-height:1.6; font-size:14px;">
+                  A Bike Branca Aro Roxo chama atenção pelo visual marcante e pelo conjunto esportivo. Com suspensão dianteira, freios a disco e uma presença forte no showroom, ela é uma opção interessante para quem quer um modelo estiloso para pedais urbanos e recreativos.
+                </p>
+              </div>
+
+              <!-- Features -->
+              <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:24px;">
+                <h3 class="font-black mb-4" style="font-family:'Outfit',sans-serif; color:#fff; font-size:18px;">Principais Características</h3>
+                <ul style="color:#8a8a9a; font-size:14px; line-height:1.8;">
+                  <li>• Quadro com visual branco esportivo</li>
+                  <li>• Aros roxos com identidade marcante</li>
+                  <li>• Suspensão dianteira</li>
+                  <li>• Freios a disco</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Related Products -->
+            <div>
+              <h3 class="font-black mb-6" style="font-family:'Outfit',sans-serif; color:#fff; font-size:20px;">Produtos Similares</h3>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <a href="produto-6.html" class="group" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:16px; transition:all 0.3s ease;" onmouseenter="this.style.background='rgba(232,93,4,0.1)'; this.style.borderColor='rgba(232,93,4,0.3)'" onmouseleave="this.style.background='rgba(255,255,255,0.02)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                  <div style="display:flex;justify-content:center;margin-bottom:12px;"><i data-lucide="flame" style="width:48px;height:48px;color:#e85d04;"></i></div>
+                  <div class="font-semibold text-sm mb-1" style="color:#fff;">Sprint Carbon</div>
+                  <div class="text-xs mb-3" style="color:#6a6a7a;">Speed Bike</div>
+                  <div class="font-bold" style="color:#e85d04;">R$ 7.850</div>
+                </a>
+
+                <a href="produto-1.html" class="group" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:16px; transition:all 0.3s ease;" onmouseenter="this.style.background='rgba(232,93,4,0.1)'; this.style.borderColor='rgba(232,93,4,0.3)'" onmouseleave="this.style.background='rgba(255,255,255,0.02)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                  <div style="display:flex;justify-content:center;margin-bottom:12px;"><img src="../assets/images/products/moto-eletrica-fx2-principal.png" alt="Moto Elétrica FX2" style="width:72px;height:72px;object-fit:cover;border-radius:12px;"></div>
+                  <div class="font-semibold text-sm mb-1" style="color:#fff;">Moto Elétrica FX2</div>
+                  <div class="text-xs mb-3" style="color:#6a6a7a;">Elétrica</div>
+                  <div class="font-bold" style="color:#e85d04;">R$ 5.990</div>
+                </a>
+
+                <a href="produto-3.html" class="group" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:16px; transition:all 0.3s ease;" onmouseenter="this.style.background='rgba(232,93,4,0.1)'; this.style.borderColor='rgba(232,93,4,0.3)'" onmouseleave="this.style.background='rgba(255,255,255,0.02)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                  <div style="display:flex;justify-content:center;margin-bottom:12px;"><img src="../assets/images/products/moto-eletrica-azul.jpg" alt="Moto Elétrica Azul" style="width:72px;height:72px;object-fit:cover;border-radius:12px;"></div>
+                  <div class="font-semibold text-sm mb-1" style="color:#fff;">Moto Elétrica Azul</div>
+                  <div class="text-xs mb-3" style="color:#6a6a7a;">Elétrica</div>
+                  <div class="font-bold" style="color:#e85d04;">R$ 5.990</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden" onclick="toggleCart()" style="background:rgba(0,0,0,0.6); backdrop-filter:blur(4px);"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 w-full max-w-sm h-full z-50 flex flex-col transition-transform duration-300" style="background:#111; border-left:1px solid rgba(255,255,255,0.06); transform:translateX(100%);">
+      <div class="flex items-center justify-between p-5" style="border-bottom:1px solid rgba(255,255,255,0.06);">
+        <h3 class="text-lg font-bold" style="font-family:'Outfit',sans-serif; color:#fff;">Carrinho</h3>
+        <button onclick="toggleCart()" style="color:#6a6a7a;"><i data-lucide="x" style="width:22px;height:22px;"></i></button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-auto p-5">
+        <p id="cart-empty" class="text-center py-12 text-sm" style="color:#6a6a7a;">Seu carrinho está vazio</p>
+      </div>
+      <div id="cart-footer" class="p-5 hidden" style="border-top:1px solid rgba(255,255,255,0.06);">
+        <div class="flex justify-between mb-4">
+          <span class="font-semibold" style="color:#b0b0b0;">Total:</span>
+          <span id="cart-total" class="font-bold text-lg" style="color:#fff;">R$ 0</span>
+        </div>
+        <button onclick="checkout()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"><span>Finalizar Pedido</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+    let currentMediaIndex = 0;
+    const product = { id: 2, name: "Bike Branca Aro Roxo", cat: "mountain", price: 6899, icon: "mountain", image: "../assets/images/products/bike-branca-aro-roxo.png", stars: 5 };
+
+    const productIcon = 'mountain';
+
+    function setProductMedia(index) {
+      const slides = document.querySelectorAll('[data-media-slide]');
+      const thumbs = document.querySelectorAll('[data-media-thumb]');
+      const video = document.getElementById('product-main-video');
+      if (!slides.length) return;
+
+      currentMediaIndex = (index + slides.length) % slides.length;
+
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('active', slideIndex === currentMediaIndex);
+      });
+
+      thumbs.forEach((thumb, thumbIndex) => {
+        const isActive = thumbIndex === currentMediaIndex;
+        thumb.classList.toggle('active', isActive);
+        thumb.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      if (video && currentMediaIndex !== 1) {
+        video.pause();
+      }
+    }
+
+    function changeProductMedia(direction) {
+      setProductMedia(currentMediaIndex + direction);
+    }
+
+    function addToCart() {
+      const existing = cart.find(x => x.id === product.id);
+      if (existing) existing.qty++;
+      else cart.push({ ...product, icon: productIcon, qty: 1 });
+      updateCart();
+      showToast(`${product.name} adicionado ao carrinho!`, productIcon);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(x => x.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const countEl = document.getElementById('cart-count');
+      const total = cart.reduce((s, i) => s + i.qty, 0);
+      countEl.textContent = total;
+      countEl.style.display = total > 0 ? 'flex' : 'none';
+
+      const itemsEl = document.getElementById('cart-items');
+      const emptyEl = document.getElementById('cart-empty');
+      const footerEl = document.getElementById('cart-footer');
+
+      if (cart.length === 0) {
+        emptyEl.classList.remove('hidden');
+        footerEl.classList.add('hidden');
+        itemsEl.querySelectorAll('.cart-item').forEach(el => el.remove());
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      footerEl.classList.remove('hidden');
+
+      itemsEl.querySelectorAll('.cart-item').forEach(el => el.remove());
+      cart.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'cart-item flex items-center gap-3 mb-4 p-3 rounded-xl';
+        div.style.cssText = 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);';
+        div.innerHTML = `
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:rgba(232,93,4,0.12);">
+            ${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:48px;height:48px;object-fit:cover;border-radius:12px;">` : `<i data-lucide="${item.icon || productIcon}" style="width:22px;height:22px;color:#e85d04;"></i>`}
+          </div>
+          <div class="flex-1">
+            <div class="font-semibold text-sm" style="color:#fff;">${item.name}</div>
+            <div class="text-xs" style="color:#6a6a7a;">Qtd: ${item.qty} × R$ ${item.price.toLocaleString('pt-BR')}</div>
+          </div>
+          <button onclick="removeFromCart(${item.id})" style="color:#6a6a7a;" onmouseenter="this.style.color='#dc2f02'" onmouseleave="this.style.color='#6a6a7a'"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
+        itemsEl.appendChild(div);
+      });
+      lucide.createIcons();
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-total').textContent = `R$ ${totalPrice.toLocaleString('pt-BR')}`;
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const overlay = document.getElementById('cart-overlay');
+      const isOpen = sidebar.style.transform === 'translateX(0%)';
+      sidebar.style.transform = isOpen ? 'translateX(100%)' : 'translateX(0%)';
+      overlay.classList.toggle('hidden', isOpen);
+    }
+
+    function showToast(msg, icon = 'shopping-bag') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-icon').innerHTML = `<i data-lucide="${icon}" style="width:18px;height:18px;color:#fff;"></i>`;
+      document.getElementById('toast-msg').textContent = msg;
+      lucide.createIcons();
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function checkout() {
+      if (cart.length === 0) return;
+      const phone = "5511999999999"; // Substitua pelo seu número de WhatsApp
+      let text = "Olá! Gostaria de finalizar meu pedido:\n\n";
+      cart.forEach(item => {
+        text += `- ${item.qty}x ${item.name} (R$ ${item.price.toLocaleString('pt-BR')})\n`;
+      });
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      text += `\n*Total: R$ ${total.toLocaleString('pt-BR')}*`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    document.querySelector('#cart-footer button').onclick = () => checkout();
+    setProductMedia(0);
+    lucide.createIcons();
+  </script>
+  <script src="../assets/js/theme-toggle.js"></script>
+</body>
+</html>
+
+
+
