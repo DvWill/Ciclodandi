@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produto - Ciclodandi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Sora', sans-serif; background:#0a0a0a; color:#e8e8e8; }
+    .btn-primary { background: linear-gradient(135deg, #e85d04, #dc2f02); transition: all .25s ease; }
+    .btn-primary:hover { box-shadow: 0 10px 30px rgba(232,93,4,.3); transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); color:#b0b0b0; transition: all .25s ease; }
+    .btn-secondary:hover { border-color:#e85d04; color:#e85d04; background: rgba(232,93,4,.08); }
+    .panel { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); border-radius: 18px; }
+    .rich-product-description { color:#b0b0b0; font-size:14px; line-height:1.8; }
+    .rich-product-description ul, .rich-product-description ol { padding-left:20px; margin:10px 0; }
+    .rich-product-description ul { list-style:disc; }
+    .rich-product-description ol { list-style:decimal; }
+    .rich-product-description a { color:#e85d04; text-decoration:underline; }
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 16px 22px; border-radius: 12px; color: #fff; font-weight: 700; z-index: 1000; transform: translateY(90px); opacity: 0; transition: all .35s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+  <link rel="stylesheet" href="../assets/css/light-theme.css">
+</head>
+<body class="h-full site-dark-theme">
+  <div id="app" class="w-full min-h-full">
+    <div id="toast" class="toast" style="background:linear-gradient(135deg,#e85d04,#dc2f02);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="toast-icon" aria-hidden="true"><i data-lucide="shopping-bag" style="width:18px;height:18px;color:#fff;"></i></span>
+        <span id="toast-msg">Item adicionado ao carrinho!</span>
+      </div>
+    </div>
+
+    <nav class="fixed top-0 left-0 w-full z-50" style="background:rgba(10,10,10,.95); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.05);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-20">
+        <a href="../index.html" class="flex items-center gap-2 hover:opacity-80 transition">
+          <img src="../assets/images/branding/logo-ciclodandi-cropped.png" alt="Ciclodandi" class="site-brand-logo site-brand-logo-nav" decoding="async">
+          <span class="sr-only">Ciclodandi</span>
+        </a>
+        <div class="flex items-center gap-4">
+          <button onclick="toggleCart()" class="relative p-2 rounded-full transition" style="color:#b0b0b0;" onmouseenter="this.style.color='#e85d04'" onmouseleave="this.style.color='#b0b0b0'">
+            <i data-lucide="shopping-bag" style="width:22px;height:22px;"></i>
+            <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center" style="background:#e85d04; color:#fff; display:none;">0</span>
+          </button>
+          <button type="button" data-theme-toggle onclick="toggleTheme()" class="theme-toggle-btn">
+            <span data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon-star" style="width:18px;height:18px;"></i></span>
+            <span data-theme-toggle-text class="theme-toggle-text hidden sm:inline">Modo escuro</span>
+          </button>
+          <a href="../index.html" class="px-4 py-2 rounded-lg transition" style="color:#b0b0b0; border:1px solid rgba(255,255,255,.1);" onmouseenter="this.style.borderColor='#e85d04'; this.style.color='#e85d04'" onmouseleave="this.style.borderColor='rgba(255,255,255,.1)'; this.style.color='#b0b0b0'">Voltar</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="pt-28 pb-14">
+      <div id="product-root" class="max-w-7xl mx-auto px-4 sm:px-6"></div>
+    </main>
+
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden" onclick="toggleCart()" style="background:rgba(0,0,0,.6); backdrop-filter:blur(4px);"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 w-full max-w-sm h-full z-50 flex flex-col transition-transform duration-300" style="background:#111; border-left:1px solid rgba(255,255,255,.06); transform:translateX(100%);">
+      <div class="flex items-center justify-between p-5" style="border-bottom:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-lg font-bold" style="font-family:'Outfit',sans-serif; color:#fff;">Carrinho</h3>
+        <button onclick="toggleCart()" style="color:#6a6a7a;"><i data-lucide="x" style="width:22px;height:22px;"></i></button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-auto p-5">
+        <p id="cart-empty" class="text-center py-12 text-sm" style="color:#6a6a7a;">Seu carrinho está vazio</p>
+      </div>
+      <div id="cart-footer" class="p-5 hidden" style="border-top:1px solid rgba(255,255,255,.06);">
+        <form id="cart-shipping-form" class="mb-4" style="border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);">
+          <label for="cart-shipping-cep" class="block text-xs font-bold mb-2" style="color:#b0b0b0;">Calcular frete</label>
+          <div class="flex gap-2">
+            <input id="cart-shipping-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" class="flex-1 rounded-lg px-3 py-2 text-sm" style="background:#0a0a0a;border:1px solid rgba(255,255,255,.08);color:#fff;">
+            <button type="submit" class="px-3 rounded-lg text-sm font-bold inline-flex items-center gap-1" style="background:#151515;color:#e85d04;border:1px solid rgba(232,93,4,.25);">
+              <i data-lucide="map-pin" style="width:14px;height:14px;"></i><span>OK</span>
+            </button>
+          </div>
+          <p id="cart-shipping-result" class="text-xs mt-2" style="color:#8a8a9a;">Informe seu CEP para calcular prazo e entrega.</p>
+        </form>
+        <div class="flex justify-between mb-2">
+          <span class="font-semibold" style="color:#b0b0b0;">Subtotal:</span>
+          <span id="cart-subtotal" class="font-bold" style="color:#fff;">R$ 0</span>
+        </div>
+        <div class="flex justify-between mb-4">
+          <span class="font-semibold" style="color:#b0b0b0;">Frete:</span>
+          <span id="cart-shipping-total" class="font-bold" style="color:#fff;">A calcular</span>
+        </div>
+        <div class="flex justify-between mb-4">
+          <span class="font-semibold" style="color:#b0b0b0;">Total:</span>
+          <span id="cart-total" class="font-bold text-lg" style="color:#fff;">R$ 0</span>
+        </div>
+        <button onclick="checkout()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"><span>Finalizar Pedido</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/ciclodandi-shop.js"></script>
+  <script>
+    let cart = [];
+    let cartShippingQuote = null;
+    let cartShippingStatus = '';
+    let product = null;
+    let currentProductMediaIndex = 0;
+
+    function getQueryId() {
+      const queryId = new URLSearchParams(window.location.search).get('id');
+      if (queryId) return queryId;
+      const pathMatch = window.location.pathname.match(/\/produto\/([^/]+)\/?$/);
+      return pathMatch ? decodeURIComponent(pathMatch[1]) : null;
+    }
+
+    function getProductMedia(productData) {
+      const media = Array.isArray(productData.media) ? productData.media : [];
+      if (media.length) return media;
+      if (productData.image) {
+        return [{
+          id: 'media-0',
+          type: /^data:video|\.mp4($|\?)|\.webm($|\?)|\.ogg($|\?)/i.test(productData.image) ? 'video' : 'image',
+          src: productData.image,
+          name: productData.name,
+          isPrimary: true
+        }];
+      }
+      return [];
+    }
+
+    function renderProductMedia(productData, safeName) {
+      const media = getProductMedia(productData);
+      if (!media.length) {
+        return `
+          <div class="aspect-[4/3] rounded-2xl overflow-hidden flex items-center justify-center" style="background:linear-gradient(135deg,rgba(232,93,4,.08),rgba(26,26,46,.52));">
+            <i data-lucide="${productData.icon}" style="width:120px;height:120px;color:#e85d04;"></i>
+          </div>`;
+      }
+
+      const hasCarousel = media.length > 1;
+      const slides = media.map((item, index) => {
+        const isVideo = item.type === 'video';
+        const safeMediaName = window.CiclodandiShop.escapeHtml(item.name || productData.name || `Midia ${index + 1}`);
+        const safeSrc = window.CiclodandiShop.escapeHtml(item.src);
+        const safePoster = window.CiclodandiShop.escapeHtml(productData.image || '');
+        const content = isVideo
+          ? `<video controls preload="metadata" poster="${safePoster}" class="product-page-video"><source src="${safeSrc}"></video>`
+          : `<img src="${safeSrc}" alt="${safeMediaName || safeName}" class="product-page-media-image" decoding="async">`;
+
+        return `<div class="product-media-slide ${index === 0 ? 'active' : ''}" data-media-slide="${index}">${content}</div>`;
+      }).join('');
+
+      const thumbs = media.map((item, index) => {
+        const safeMediaName = window.CiclodandiShop.escapeHtml(item.name || productData.name || `Midia ${index + 1}`);
+        const safeSrc = window.CiclodandiShop.escapeHtml(item.src);
+        const thumb = item.type === 'video'
+          ? `<span class="product-media-thumb-video"><i data-lucide="play" style="width:20px;height:20px;"></i></span>`
+          : `<img src="${safeSrc}" alt="${safeMediaName}" class="product-media-thumb-image" decoding="async">`;
+
+        return `
+          <button type="button" class="product-media-thumb ${index === 0 ? 'active' : ''}" data-media-thumb="${index}" onclick="setProductMedia(${index})" aria-label="Ver midia ${index + 1}">
+            ${thumb}
+            <span>${index === 0 && item.isPrimary ? 'Principal' : `Midia ${index + 1}`}</span>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="product-media-carousel" aria-label="Galeria do produto">
+          <div class="product-media-stage product-page-media-frame" style="background:linear-gradient(135deg, rgba(232,93,4,0.08), rgba(26,26,46,0.5)); border-radius:24px; padding:24px;">
+            ${hasCarousel ? `
+              <button type="button" class="product-media-arrow product-media-arrow-prev" onclick="changeProductMedia(-1)" aria-label="Midia anterior">
+                <i data-lucide="chevron-left" style="width:22px;height:22px;"></i>
+              </button>
+              <button type="button" class="product-media-arrow product-media-arrow-next" onclick="changeProductMedia(1)" aria-label="Proxima midia">
+                <i data-lucide="chevron-right" style="width:22px;height:22px;"></i>
+              </button>` : ''}
+            ${slides}
+          </div>
+          ${hasCarousel ? `<div class="product-media-thumbs" role="tablist" aria-label="Selecionar midia do produto">${thumbs}</div>` : ''}
+        </div>`;
+    }
+
+    function setProductMedia(index) {
+      const slides = document.querySelectorAll('[data-media-slide]');
+      const thumbs = document.querySelectorAll('[data-media-thumb]');
+      if (!slides.length) return;
+
+      currentProductMediaIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const active = slideIndex === currentProductMediaIndex;
+        slide.classList.toggle('active', active);
+        if (!active) {
+          const video = slide.querySelector('video');
+          if (video) video.pause();
+        }
+      });
+      thumbs.forEach((thumb, thumbIndex) => {
+        thumb.classList.toggle('active', thumbIndex === currentProductMediaIndex);
+      });
+    }
+
+    function changeProductMedia(delta) {
+      setProductMedia(currentProductMediaIndex + delta);
+    }
+
+    async function renderProduct() {
+      const root = document.getElementById('product-root');
+      const productId = getQueryId();
+
+      root.innerHTML = `
+        <div class="panel p-8 text-center">
+          <i data-lucide="loader-2" style="width:42px;height:42px;color:#e85d04;margin:0 auto 16px;"></i>
+          <p class="text-sm" style="color:#8a8a9a;">Carregando produto...</p>
+        </div>`;
+      lucide.createIcons();
+
+      product = window.CiclodandiShop.getProduct(productId);
+
+      if ((!product || product.source !== 'default') && window.CiclodandiShop && typeof window.CiclodandiShop.loadProduct === 'function') {
+        product = await window.CiclodandiShop.loadProduct(productId) || product;
+      } else if (!product && window.CiclodandiShop && typeof window.CiclodandiShop.loadProducts === 'function') {
+        await window.CiclodandiShop.loadProducts();
+        product = window.CiclodandiShop.getProduct(productId);
+      }
+
+      if (!product) {
+        root.innerHTML = `
+          <div class="panel p-8 text-center">
+            <i data-lucide="search-x" style="width:52px;height:52px;color:#e85d04;margin:0 auto 16px;"></i>
+            <h1 class="text-3xl font-black mb-3" style="font-family:'Outfit',sans-serif;color:#fff;">Produto não encontrado</h1>
+            <p class="text-sm mb-6" style="color:#8a8a9a;">Esse item não está mais disponível no catálogo.</p>
+            <a href="../index.html#produtos" class="btn-primary inline-flex px-5 py-3 rounded-xl text-white font-bold">Ver produtos</a>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      document.title = `${product.name} - Ciclodandi`;
+      const specs = [
+        ['Autonomia', product.specs.autonomia],
+        ['Velocidade', product.specs.velocidade],
+        ['Motor', product.specs.motor],
+        ['Bateria', product.specs.bateria],
+        ['Capacidade', product.specs.capacidade],
+        ['Assentos', product.specs.assentos],
+        ['Acesso', product.specs.acesso],
+        ['Habilitação', product.specs.habilitacao],
+        ['IPVA', product.specs.ipva],
+        ['Custo por recarga', product.specs.custoRecarga],
+        ['Tempo de carga', product.specs.carga],
+        ['Peso', product.specs.peso],
+        ['Garantia', product.specs.garantia],
+        ['Cor', product.specs.cor],
+        ['Estoque', product.stock ? `${product.stock} un.` : 'Sob consulta'],
+        ['SKU', product.sku]
+      ].filter((item) => item[1]);
+      const features = product.features && product.features.length ? product.features : ['Produto selecionado pela Ciclodandi'];
+      const safeName = window.CiclodandiShop.escapeHtml(product.name);
+      const safeDescription = window.CiclodandiShop.escapeHtml(product.description || 'Produto cadastrado no painel administrativo.');
+      const safeDescriptionHtml = product.descriptionHtml && window.CiclodandiShop.sanitizeRichText
+        ? window.CiclodandiShop.sanitizeRichText(product.descriptionHtml)
+        : safeDescription;
+
+      root.innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-10 mb-10">
+          <section class="panel p-4 sm:p-6">
+            ${renderProductMedia(product, safeName)}
+          </section>
+
+          <section>
+            <div class="mb-5">
+              <span class="text-xs font-bold px-3 py-1.5 rounded-full" style="background:rgba(232,93,4,.15);color:#e85d04;">${window.CiclodandiShop.escapeHtml(product.tag || window.CiclodandiShop.getCategoryLabel(product.cat))}</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-black mb-3" style="font-family:'Outfit',sans-serif;color:#fff;">${safeName}</h1>
+            <p class="text-sm mb-7" style="color:#8a8a9a;line-height:1.7;">${safeDescription}</p>
+            <div class="mb-8">
+              <div class="text-5xl font-black mb-2" style="font-family:'Outfit',sans-serif;color:#fff;">${window.CiclodandiShop.formatMoney(product.price)}</div>
+              ${product.oldPrice ? `<div class="text-sm line-through" style="color:#6a6a7a;">${window.CiclodandiShop.formatMoney(product.oldPrice)}</div>` : ''}
+              <div class="text-sm font-semibold mt-3" style="color:#22c55e;">Compra protegida pelo atendimento Ciclodandi</div>
+            </div>
+            <button onclick="buyNow()" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg mb-3">
+              <i data-lucide="shopping-bag" style="width:20px;height:20px;margin-right:8px;display:inline-block;"></i>
+              Comprar Agora
+            </button>
+            <button onclick="addToCart()" class="btn-secondary w-full py-3 rounded-xl font-semibold mb-3">
+              <i data-lucide="shopping-bag" style="width:20px;height:20px;margin-right:8px;display:inline-block;"></i>
+              Adicionar ao Carrinho
+            </button>
+            <button onclick="toggleFavoriteProduct()" class="w-full py-3 rounded-xl font-semibold transition" style="border:1px solid rgba(255,255,255,.1);color:#b0b0b0;background:rgba(255,255,255,.02);" onmouseenter="this.style.borderColor='#e85d04';this.style.color='#e85d04'" onmouseleave="this.style.borderColor='rgba(255,255,255,.1)';this.style.color='#b0b0b0'">
+              <i data-lucide="heart" style="width:18px;height:18px;margin-right:8px;display:inline-block;"></i>
+              Adicionar aos Favoritos
+            </button>
+          </section>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <section class="panel p-6 lg:col-span-2">
+            <h2 class="text-xl font-black mb-4" style="font-family:'Outfit',sans-serif;color:#fff;">Descrição</h2>
+            <div class="rich-product-description">${safeDescriptionHtml}</div>
+          </section>
+          <section class="panel p-6">
+            <h2 class="text-xl font-black mb-4" style="font-family:'Outfit',sans-serif;color:#fff;">Características</h2>
+            <div class="grid gap-3">
+              ${features.map((feature) => `<div class="flex items-start gap-2 text-sm" style="color:#b0b0b0;"><i data-lucide="badge-check" style="width:16px;height:16px;color:#e85d04;margin-top:2px;"></i><span>${window.CiclodandiShop.escapeHtml(feature)}</span></div>`).join('')}
+            </div>
+          </section>
+          <section class="panel p-6 lg:col-span-3">
+            <h2 class="text-xl font-black mb-5" style="font-family:'Outfit',sans-serif;color:#fff;">Especificações</h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${specs.map(([label, value]) => `
+                <div class="rounded-xl p-4" style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);">
+                  <div class="text-xs font-bold mb-1" style="color:#8a8a9a;">${window.CiclodandiShop.escapeHtml(label)}</div>
+                  <div class="text-sm font-semibold" style="color:#fff;">${window.CiclodandiShop.escapeHtml(value)}</div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>`;
+      setProductMedia(0);
+      lucide.createIcons();
+    }
+
+    function addToCart() {
+      if (!product) return;
+      const existing = cart.find((item) => String(item.id) === String(product.id));
+      if (existing) existing.qty++;
+      else cart.push({ ...product, qty: 1 });
+      invalidateCartShipping();
+      updateCart();
+      showToast(`${product.name} adicionado ao carrinho!`, product.icon);
+    }
+
+    function invalidateCartShipping() {
+      if (!cartShippingQuote) return;
+      cartShippingQuote = null;
+      cartShippingStatus = 'Carrinho alterado. Calcule o frete novamente.';
+    }
+
+    function getCartSubtotal() {
+      return window.CiclodandiShop.getCheckoutSubtotal(cart);
+    }
+
+    function renderCartShippingSummary() {
+      const subtotal = getCartSubtotal();
+      const subtotalEl = document.getElementById('cart-subtotal');
+      const shippingTotalEl = document.getElementById('cart-shipping-total');
+      const totalEl = document.getElementById('cart-total');
+      const resultEl = document.getElementById('cart-shipping-result');
+      if (subtotalEl) subtotalEl.textContent = window.CiclodandiShop.formatMoney(subtotal);
+
+      const hasQuote = cartShippingQuote && Number.isFinite(Number(cartShippingQuote.price));
+      const shippingPrice = hasQuote ? Number(cartShippingQuote.price || 0) : 0;
+      if (shippingTotalEl) {
+        shippingTotalEl.textContent = hasQuote
+          ? (shippingPrice > 0 ? window.CiclodandiShop.formatMoney(shippingPrice) : 'Gratis')
+          : 'A calcular';
+      }
+      if (totalEl) totalEl.textContent = window.CiclodandiShop.formatMoney(subtotal + shippingPrice);
+      if (resultEl) {
+        if (hasQuote) {
+          const address = cartShippingQuote.address || {};
+          const addressLabel = [address.city, address.state].filter(Boolean).join('/');
+          resultEl.textContent = `${cartShippingQuote.service}${addressLabel ? ` para ${addressLabel}` : ''}. Prazo: ${cartShippingQuote.deadlineDays} dias uteis.`;
+          resultEl.style.color = '#22c55e';
+        } else {
+          resultEl.textContent = cartShippingStatus || 'Informe seu CEP para calcular prazo e entrega.';
+          resultEl.style.color = cartShippingStatus ? '#e85d04' : '#8a8a9a';
+        }
+      }
+    }
+
+    async function calculateCartShipping(event) {
+      event.preventDefault();
+      if (!cart.length) return;
+      const input = document.getElementById('cart-shipping-cep');
+      if (!input || !window.CiclodandiShop) return;
+      input.value = window.CiclodandiShop.formatCepInput(input.value);
+      cartShippingStatus = 'Calculando frete...';
+      cartShippingQuote = null;
+      renderCartShippingSummary();
+      try {
+        cartShippingQuote = await window.CiclodandiShop.calculateShipping(cart, input.value);
+        input.value = cartShippingQuote.cepFormatted || window.CiclodandiShop.formatCepInput(input.value);
+        cartShippingStatus = '';
+      } catch (error) {
+        cartShippingStatus = error.message || 'Nao foi possivel calcular o frete.';
+      }
+      updateCart();
+    }
+
+    function getCartShippingForCheckout() {
+      return cartShippingQuote && Number.isFinite(Number(cartShippingQuote.price)) ? cartShippingQuote : null;
+    }
+
+    function isCartCheckoutItems(items) {
+      if (!Array.isArray(items) || items.length !== cart.length) return false;
+      return items.every((item) => {
+        const cartItem = cart.find((candidate) => String(candidate.id) === String(item.id));
+        return cartItem && Number(cartItem.qty || 1) === Number(item.qty || 1);
+      });
+    }
+
+    function startCheckout(items, retry) {
+      const checkoutItems = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (!checkoutItems.length || !window.CiclodandiShop) return;
+      if (!window.CiclodandiShop.requireCustomerAuth(retry || (() => startCheckout(checkoutItems)))) return;
+      window.CiclodandiShop.openWhatsAppCheckout(checkoutItems, window.CiclodandiShop.getCurrentUser(), {
+        shipping: isCartCheckoutItems(checkoutItems) ? getCartShippingForCheckout() : null
+      });
+    }
+
+    function buyNow() {
+      if (!product) return;
+      startCheckout([{ ...product, qty: 1 }], () => buyNow());
+    }
+
+    function toggleFavoriteProduct() {
+      if (!product || !window.CiclodandiShop) return;
+      if (!window.CiclodandiShop.getCurrentUser()) {
+        window.CiclodandiShop.showAuthModal({
+          message: 'Entre ou cadastre-se para salvar favoritos.',
+          onSuccess: () => toggleFavoriteProduct()
+        });
+        return;
+      }
+      const added = window.CiclodandiShop.toggleFavoriteProduct(product.id);
+      showToast(added ? 'Produto adicionado aos favoritos!' : 'Produto removido dos favoritos!', 'heart');
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter((item) => String(item.id) !== String(id));
+      invalidateCartShipping();
+      updateCart();
+    }
+
+    function updateCart() {
+      const countEl = document.getElementById('cart-count');
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      countEl.textContent = total;
+      countEl.style.display = total > 0 ? 'flex' : 'none';
+
+      const itemsEl = document.getElementById('cart-items');
+      const emptyEl = document.getElementById('cart-empty');
+      const footerEl = document.getElementById('cart-footer');
+      itemsEl.querySelectorAll('.cart-item').forEach((item) => item.remove());
+
+      if (!cart.length) {
+        emptyEl.classList.remove('hidden');
+        footerEl.classList.add('hidden');
+        cartShippingQuote = null;
+        cartShippingStatus = '';
+        renderCartShippingSummary();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      footerEl.classList.remove('hidden');
+      cart.forEach((item) => {
+        const itemId = JSON.stringify(String(item.id));
+        const media = getProductMedia(item);
+        const primaryMedia = media.find((mediaItem) => mediaItem.isPrimary) || media[0] || null;
+        const safeThumbSrc = primaryMedia ? window.CiclodandiShop.escapeHtml(primaryMedia.src) : '';
+        const cartThumb = primaryMedia && primaryMedia.type === 'video'
+          ? `<i data-lucide="play" style="width:22px;height:22px;color:#e85d04;"></i>`
+          : (primaryMedia ? `<img src="${safeThumbSrc}" alt="${window.CiclodandiShop.escapeHtml(item.name)}" style="width:48px;height:48px;object-fit:cover;border-radius:12px;">` : `<i data-lucide="${item.icon || 'shopping-bag'}" style="width:22px;height:22px;color:#e85d04;"></i>`);
+        const div = document.createElement('div');
+        div.className = 'cart-item flex items-center gap-3 mb-4 p-3 rounded-xl';
+        div.style.cssText = 'background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);';
+        div.innerHTML = `
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:rgba(232,93,4,.12);">
+            ${cartThumb}
+          </div>
+          <div class="flex-1">
+            <div class="font-semibold text-sm" style="color:#fff;">${window.CiclodandiShop.escapeHtml(item.name)}</div>
+            <div class="text-xs" style="color:#6a6a7a;">Qtd: ${item.qty} x ${window.CiclodandiShop.formatMoney(item.price)}</div>
+          </div>
+          <button onclick="removeFromCart(${itemId})" style="color:#6a6a7a;" onmouseenter="this.style.color='#dc2f02'" onmouseleave="this.style.color='#6a6a7a'"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
+        itemsEl.appendChild(div);
+      });
+      renderCartShippingSummary();
+      lucide.createIcons();
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const overlay = document.getElementById('cart-overlay');
+      const isOpen = sidebar.style.transform === 'translateX(0%)';
+      sidebar.style.transform = isOpen ? 'translateX(100%)' : 'translateX(0%)';
+      overlay.classList.toggle('hidden', isOpen);
+    }
+
+    function showToast(msg, icon = 'shopping-bag') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').innerHTML = `<i data-lucide="${icon}" style="width:18px;height:18px;color:#fff;"></i>`;
+      document.getElementById('toast-msg').textContent = msg;
+      lucide.createIcons();
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    document.getElementById('cart-shipping-form')?.addEventListener('submit', calculateCartShipping);
+    document.getElementById('cart-shipping-cep')?.addEventListener('input', (event) => {
+      event.currentTarget.value = window.CiclodandiShop.formatCepInput(event.currentTarget.value);
+    });
+
+    function checkout() {
+      if (cart.length === 0) return;
+      startCheckout(cart, () => checkout());
+    }
+
+    renderProduct();
+  </script>
+  <script src="../assets/js/theme-toggle.js"></script>
+</body>
+</html>

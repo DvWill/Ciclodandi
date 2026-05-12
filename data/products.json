@@ -1,0 +1,294 @@
+[
+  {
+    "id": "1",
+    "position": 1,
+    "name": "Moto Elétrica FX2",
+    "cat": "eletrica",
+    "price": 5990,
+    "oldPrice": null,
+    "regularPrice": 5990,
+    "promotionalPrice": null,
+    "icon": "battery-charging",
+    "image": "assets/images/products/moto-eletrica-fx2-principal.png",
+    "media": [
+      {
+        "type": "image",
+        "src": "assets/images/products/moto-eletrica-fx2-principal.png",
+        "name": "Foto principal",
+        "isPrimary": true
+      },
+      {
+        "type": "video",
+        "src": "assets/videos/products/moto-eletrica-fx2.mp4",
+        "name": "Vídeo do produto"
+      }
+    ],
+    "tag": "Promoção",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 4,
+    "sku": "FX2-0001",
+    "description": "Mobilidade urbana econômica, prática e sem burocracia.",
+    "descriptionHtml": "<p>Mobilidade urbana econômica, prática e sem burocracia.</p>",
+    "specs": {
+      "autonomia": "Até 45 km",
+      "velocidade": "Até 32 km/h",
+      "motor": "600W",
+      "bateria": "Chumbo 48V",
+      "carga": "6-8 horas",
+      "peso": "45 kg",
+      "garantia": "2 anos",
+      "cor": "Branco"
+    },
+    "features": [
+      "Não precisa de habilitação",
+      "Não paga IPVA",
+      "Menos de R$ 0,90 por recarga"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "2",
+    "position": 2,
+    "name": "Bike Branca Aro Roxo",
+    "cat": "mountain",
+    "price": 6899,
+    "oldPrice": null,
+    "regularPrice": 6899,
+    "promotionalPrice": null,
+    "icon": "mountain",
+    "image": "assets/images/products/bike-branca-aro-roxo.png",
+    "media": [
+      {
+        "type": "image",
+        "src": "assets/images/products/bike-branca-aro-roxo.png",
+        "name": "Foto principal",
+        "isPrimary": true
+      },
+      {
+        "type": "video",
+        "src": "assets/videos/products/bike-branca-aro-roxo.mp4",
+        "name": "Vídeo do produto"
+      }
+    ],
+    "tag": "Nova",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 3,
+    "sku": "MTB-0002",
+    "description": "Mountain bike de visual marcante para trilhas e uso urbano.",
+    "descriptionHtml": "<p>Mountain bike de visual marcante para trilhas e uso urbano.</p>",
+    "specs": {
+      "garantia": "1 ano",
+      "cor": "Branca e roxa"
+    },
+    "features": [
+      "Quadro reforçado",
+      "Boa resposta em trilhas",
+      "Design exclusivo"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "3",
+    "position": 3,
+    "name": "Moto Elétrica Azul",
+    "cat": "eletrica",
+    "price": 5990,
+    "oldPrice": null,
+    "regularPrice": 5990,
+    "promotionalPrice": null,
+    "icon": "battery-charging",
+    "image": "assets/images/products/moto-eletrica-azul.jpg",
+    "media": [
+      {
+        "type": "image",
+        "src": "assets/images/products/moto-eletrica-azul.jpg",
+        "name": "Foto principal",
+        "isPrimary": true
+      },
+      {
+        "type": "video",
+        "src": "assets/videos/products/moto-eletrica-azul.mp4",
+        "name": "Vídeo do produto"
+      }
+    ],
+    "tag": "Promoção",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 5,
+    "sku": "AZL-0003",
+    "description": "Moto elétrica compacta para deslocamentos diários com economia.",
+    "descriptionHtml": "<p>Moto elétrica compacta para deslocamentos diários com economia.</p>",
+    "specs": {
+      "autonomia": "Até 45 km",
+      "velocidade": "Até 32 km/h",
+      "motor": "600W",
+      "bateria": "Chumbo 48V",
+      "carga": "6-8 horas",
+      "peso": "45 kg",
+      "garantia": "2 anos",
+      "cor": "Azul"
+    },
+    "features": [
+      "Econômica",
+      "Silenciosa",
+      "Pronta entrega"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "7",
+    "position": 4,
+    "name": "Moto Elétrica Vermelha 750W",
+    "cat": "eletrica",
+    "price": 10990,
+    "oldPrice": null,
+    "regularPrice": 10990,
+    "promotionalPrice": 10220,
+    "icon": "battery-charging",
+    "image": "assets/images/products/moto-vermelha-750w-principal.png",
+    "media": [
+      {
+        "type": "image",
+        "src": "assets/images/products/moto-vermelha-750w-principal.png",
+        "name": "Foto principal",
+        "isPrimary": true
+      },
+      {
+        "type": "image",
+        "src": "assets/images/products/moto-vermelha-750w-detalhe.png",
+        "name": "Detalhe dos assentos"
+      },
+      {
+        "type": "image",
+        "src": "assets/images/products/moto-vermelha-750w-loja.jpeg",
+        "name": "Foto na loja"
+      },
+      {
+        "type": "video",
+        "src": "assets/videos/products/moto-vermelha-750w.mp4",
+        "name": "Vídeo do produto"
+      }
+    ],
+    "tag": "Promoção",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 1,
+    "sku": "VM750-0007",
+    "description": "Moto elétrica vermelha com 3 lugares, alarme, cartão NFC e conjunto 750W para mobilidade econômica.",
+    "descriptionHtml": "<p><strong>Promoção:</strong> R$ 10.990,00</p><ul><li>12x de R$ 915,83 sem juros no Visa e Master</li><li>18x de R$ 641,08 no cartão Visa e Master</li><li>R$ 10.220,00 no Pix</li></ul><p>Moto elétrica vermelha com 3 lugares, alarme, cartão NFC e bateria de chumbo 48V.</p>",
+    "specs": {
+      "autonomia": "Até 45 km",
+      "velocidade": "Até 32 km/h",
+      "motor": "750W",
+      "bateria": "Chumbo 48V",
+      "capacidade": "Até 180 kg",
+      "assentos": "3 lugares",
+      "acesso": "Alarme e cartão NFC",
+      "habilitacao": "Não precisa",
+      "ipva": "Não paga",
+      "custoRecarga": "Menos de R$ 0,90",
+      "garantia": "Sob consulta",
+      "cor": "Vermelha"
+    },
+    "features": [
+      "Alarme e cartão NFC",
+      "3 lugares",
+      "Não precisa de habilitação",
+      "Não paga IPVA",
+      "Autonomia de até 45 km",
+      "Suporta até 180 kg",
+      "Menos de R$ 0,90 por recarga",
+      "Acelera até 32 km/h",
+      "Motor com potência de 750W",
+      "Bateria de chumbo 48V"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "4",
+    "position": 5,
+    "name": "Thunder E-500",
+    "cat": "eletrica",
+    "price": 8990,
+    "oldPrice": null,
+    "regularPrice": 8990,
+    "promotionalPrice": null,
+    "icon": "battery-charging",
+    "image": "",
+    "media": [],
+    "tag": "Premium",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 2,
+    "sku": "THD-0004",
+    "description": "Elétrica premium para quem procura potência e conforto.",
+    "descriptionHtml": "<p>Elétrica premium para quem procura potência e conforto.</p>",
+    "specs": {},
+    "features": [
+      "Motor forte",
+      "Acabamento premium"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "5",
+    "position": 6,
+    "name": "Rock Climber Pro",
+    "cat": "mountain",
+    "price": 5490,
+    "oldPrice": 6200,
+    "regularPrice": 6200,
+    "promotionalPrice": 5490,
+    "icon": "mountain",
+    "image": "",
+    "media": [],
+    "tag": null,
+    "stars": 4,
+    "brand": "Ciclodandi",
+    "stock": 6,
+    "sku": "RCK-0005",
+    "description": "Mountain bike preparada para subidas e terrenos mistos.",
+    "descriptionHtml": "<p>Mountain bike preparada para subidas e terrenos mistos.</p>",
+    "specs": {},
+    "features": [
+      "Suspensão dianteira",
+      "Freios seguros"
+    ],
+    "active": true,
+    "source": "seed"
+  },
+  {
+    "id": "6",
+    "position": 7,
+    "name": "Sprint Carbon",
+    "cat": "speed",
+    "price": 7850,
+    "oldPrice": null,
+    "regularPrice": 7850,
+    "promotionalPrice": null,
+    "icon": "flame",
+    "image": "",
+    "media": [],
+    "tag": "Top",
+    "stars": 5,
+    "brand": "Ciclodandi",
+    "stock": 3,
+    "sku": "SPC-0006",
+    "description": "Bike speed leve para treinos e performance.",
+    "descriptionHtml": "<p>Bike speed leve para treinos e performance.</p>",
+    "specs": {},
+    "features": [
+      "Quadro leve",
+      "Alta performance"
+    ],
+    "active": true,
+    "source": "seed"
+  }
+]

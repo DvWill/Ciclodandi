@@ -16,6 +16,11 @@
     background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
     position: relative;
     overflow: hidden;
+    min-height: 0;
+    height: clamp(360px, 20.7vw, 420px);
+    margin-top: 80px;
+    display: flex;
+    align-items: center;
   }
   .hero-bg::before {
     content: '';
@@ -26,6 +31,7 @@
     height: 200%;
     background: radial-gradient(ellipse, rgba(232, 93, 4, 0.08) 0%, transparent 70%);
     pointer-events: none;
+    z-index: 1;
   }
   .hero-bg::after {
     content: '';
@@ -35,6 +41,169 @@
     width: 100%;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(232,93,4,0.3), transparent);
+    z-index: 4;
+  }
+  .hero-carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #0f0f0f;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.025);
+    transition: opacity 0.65s ease, transform 1.2s ease;
+  }
+  .hero-slide.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hero-slide:nth-child(1) {
+    background-position: center center;
+  }
+  .hero-slide:nth-child(2) {
+    background-position: center center;
+  }
+  .hero-slide:nth-child(3) {
+    background-position: center center;
+  }
+  .hero-slide:nth-child(4) {
+    background-position: center center;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+  .hero-bg #hero-title {
+    color: #ffffff !important;
+    text-shadow: 0 16px 42px rgba(0, 0, 0, 0.4);
+  }
+  .hero-bg #hero-subtitle {
+    color: rgba(255, 255, 255, 0.86) !important;
+    text-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  }
+  .hero-secondary-btn {
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+  }
+  .hero-secondary-btn:hover {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  .hero-carousel-control {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(5, 5, 5, 0.46);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(14px);
+    transform: translateY(-50%);
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-carousel-control:hover,
+  .hero-carousel-control:focus-visible {
+    background: rgba(232, 93, 4, 0.82);
+    border-color: rgba(255, 255, 255, 0.62);
+    transform: translateY(-50%) scale(1.05);
+  }
+  .hero-carousel-control:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.78);
+    outline-offset: 4px;
+  }
+  .hero-carousel-prev {
+    left: clamp(16px, 4vw, 56px);
+  }
+  .hero-carousel-next {
+    right: clamp(16px, 4vw, 56px);
+  }
+  .hero-carousel-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(-50%);
+  }
+  .hero-carousel-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.34);
+    transition: width 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-carousel-dot.active {
+    width: 32px;
+    background: #e85d04;
+    border-color: #e85d04;
+  }
+  @media (max-width: 768px) {
+    .hero-bg {
+      height: clamp(460px, 120vw, 620px);
+      margin-top: 64px;
+    }
+    .hero-carousel-control {
+      top: 64px;
+      width: 42px;
+      height: 42px;
+      transform: none;
+    }
+    .hero-carousel-control:hover,
+    .hero-carousel-control:focus-visible {
+      transform: scale(1.04);
+    }
+    .hero-carousel-prev {
+      left: 22px;
+    }
+    .hero-carousel-next {
+      right: 22px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-content {
+      padding-left: clamp(118px, 9vw, 156px) !important;
+      padding-right: clamp(118px, 9vw, 156px) !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-bg #hero-title {
+      font-size: clamp(48px, 3.2vw, 62px) !important;
+      line-height: 1.08 !important;
+      margin-bottom: 16px !important;
+    }
+    .hero-bg #hero-subtitle {
+      font-size: clamp(17px, 1.05vw, 20px) !important;
+      line-height: 1.45 !important;
+      max-width: 540px !important;
+      margin-bottom: 28px !important;
+    }
+    .hero-bg .hero-content > div > .inline-flex {
+      margin-bottom: 14px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
+      transform: none;
+    }
   }
 
   .bike-icon-hero {
@@ -60,6 +229,98 @@
     border: 1px solid rgba(17,17,17,0.08);
     box-shadow: 0 26px 70px rgba(15,23,42,0.16), 0 18px 42px rgba(232,93,4,0.08);
     backdrop-filter: blur(18px);
+  }
+  .weekly-product-section {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 0;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(232,93,4,0.16), transparent 34%),
+      linear-gradient(180deg, #090909 0%, #111113 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .weekly-product-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .weekly-product-section-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(320px, 460px);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+  .weekly-product-section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(232,93,4,0.12);
+    border: 1px solid rgba(232,93,4,0.24);
+    color: #ff7a1a;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .weekly-product-section-title {
+    max-width: 620px;
+    color: #ffffff;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(36px, 5vw, 68px);
+    line-height: 0.96;
+    font-weight: 900;
+    margin-bottom: 18px;
+  }
+  .weekly-product-section-copy {
+    max-width: 560px;
+    color: #b0b0b8;
+    line-height: 1.75;
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+  .weekly-product-feature-list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    max-width: none;
+  }
+  .weekly-product-feature {
+    min-height: 88px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: #ffffff;
+  }
+  .weekly-product-feature strong {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .weekly-product-feature span {
+    display: block;
+    color: #9b9ba6;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .weekly-product-section .weekly-product-showcase {
+    justify-self: end;
+    width: min(100%, 460px);
   }
   .weekly-product-media {
     position: relative;
@@ -204,6 +465,35 @@
       padding: 0;
     }
   }
+  @media (max-width: 900px) {
+    .weekly-product-section {
+      padding: 56px 0;
+    }
+    .weekly-product-section-inner {
+      grid-template-columns: 1fr;
+    }
+    .weekly-product-section .weekly-product-showcase {
+      justify-self: center;
+    }
+    .weekly-product-section-title,
+    .weekly-product-section-copy {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .weekly-product-section-eyebrow {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .weekly-product-feature-list {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .weekly-product-feature {
+      min-height: 0;
+    }
+  }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-12px); }
@@ -222,7 +512,7 @@
     transition: transform 0.35s ease, box-shadow 0.35s ease;
   }
   .product-card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-5px);
     box-shadow: 0 20px 60px rgba(232,93,4,0.15);
   }
   .product-card .card-img {
@@ -230,6 +520,130 @@
   }
   .product-card:hover .card-img {
     transform: scale(1.05);
+  }
+  .product-card-content {
+    padding: 12px;
+  }
+  .product-card-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .product-card-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(232,93,4,0.15);
+    color: #e85d04;
+    white-space: nowrap;
+  }
+  .product-card-stars {
+    font-size: 10px;
+    color: #e85d04;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .product-card-title {
+    display: -webkit-box;
+    min-height: 32px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #fff;
+  }
+  .product-card-category {
+    margin-bottom: 10px;
+    color: #6a6a7a;
+    font-size: 10px;
+    text-transform: capitalize;
+  }
+  .product-card-price-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .product-card-price {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .product-card-old-price {
+    display: block;
+    margin-top: 4px;
+    color: #4a4a5a;
+    font-size: 10px;
+    text-decoration: line-through;
+    white-space: nowrap;
+  }
+  .product-card-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+  }
+  .product-card-action {
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+  }
+  .product-card-buy-now {
+    display: flex;
+    width: 100%;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #e85d04, #dc2f02);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .product-card-buy-now:hover {
+    filter: brightness(1.04);
+    box-shadow: 0 10px 24px rgba(232, 93, 4, 0.22);
+    transform: translateY(-1px);
+  }
+  @media (min-width: 640px) {
+    .product-card-content {
+      padding: 13px;
+    }
+    .product-card-price {
+      font-size: 16px;
+    }
+    .product-card-action {
+      width: 33px;
+      height: 33px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .product-card-content {
+      padding: 14px;
+    }
+    .product-card-title {
+      font-size: 13.5px;
+    }
+    .product-card-price {
+      font-size: 17px;
+    }
+    .product-card-action {
+      width: 34px;
+      height: 34px;
+    }
   }
 
   .btn-primary {
@@ -308,8 +722,8 @@
   <style>body { box-sizing: border-box; }</style>
   <link rel="stylesheet" href="assets/css/light-theme.css">
  </head>
- <body class="h-full site-dark-theme">
-   <div id="app" class="w-full h-full overflow-auto" style="background:#0a0a0a; color:#e8e8e8;"><!-- Toast -->
+ <body class="site-dark-theme">
+   <div id="app" class="w-full min-h-screen" style="background:#0a0a0a; color:#e8e8e8;"><!-- Toast -->
    <div id="toast" class="toast" style="background:linear-gradient(135deg,#e85d04,#dc2f02);">
     <div style="display:flex;align-items:center;gap:10px;">
      <span id="toast-icon" aria-hidden="true"><i data-lucide="shopping-bag" style="width:18px;height:18px;color:#fff;"></i></span> <span id="toast-msg">Item adicionado ao carrinho!</span>
@@ -331,8 +745,26 @@
      </div>
     </div>
    </div><!-- Hero -->
-   <header class="hero-bg w-full" style="padding-top:100px; padding-bottom:80px;">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+   <header class="hero-bg w-full" style="padding-top:24px; padding-bottom:30px;">
+    <div class="hero-carousel" data-hero-carousel aria-hidden="true">
+     <div class="hero-slide active" data-hero-slide style="background-image:url('assets/images/hero/hero-carousel-1.png');"></div>
+     <div class="hero-slide" data-hero-slide style="background-image:url('assets/images/hero/hero-carousel-2.png');"></div>
+     <div class="hero-slide" data-hero-slide style="background-image:url('assets/images/hero/hero-carousel-3.png');"></div>
+     <div class="hero-slide" data-hero-slide style="background-image:url('assets/images/hero/hero-carousel-4.png');"></div>
+    </div>
+    <button type="button" class="hero-carousel-control hero-carousel-prev" data-hero-prev aria-label="Imagem anterior">
+     <i data-lucide="chevron-left" style="width:26px;height:26px;"></i>
+    </button>
+    <button type="button" class="hero-carousel-control hero-carousel-next" data-hero-next aria-label="Próxima imagem">
+     <i data-lucide="chevron-right" style="width:26px;height:26px;"></i>
+    </button>
+    <div class="hero-carousel-dots" data-hero-dots aria-label="Imagens do destaque">
+     <button type="button" class="hero-carousel-dot active" data-hero-dot="0" aria-label="Ir para imagem 1" aria-current="true"></button>
+     <button type="button" class="hero-carousel-dot" data-hero-dot="1" aria-label="Ir para imagem 2"></button>
+     <button type="button" class="hero-carousel-dot" data-hero-dot="2" aria-label="Ir para imagem 3"></button>
+     <button type="button" class="hero-carousel-dot" data-hero-dot="3" aria-label="Ir para imagem 4"></button>
+    </div>
+     <div class="hero-content max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
      <div class="flex-1 text-center lg:text-left">
       <div class="fade-up fade-up-d1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-6 tracking-wide" style="background:rgba(232,93,4,0.12); color:#e85d04; border:1px solid rgba(232,93,4,0.2);">
        <i data-lucide="star" style="width:14px;height:14px;"></i> <span>NOVA COLEÇÃO 2025</span>
@@ -340,36 +772,60 @@
       <h1 id="hero-title" class="fade-up fade-up-d2 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-5" style="font-family:'Outfit',sans-serif; color:#111111;">Sua aventura<br>
        começa aqui</h1>
       <p id="hero-subtitle" class="fade-up fade-up-d3 text-base sm:text-lg mb-8 max-w-lg mx-auto lg:mx-0" style="color:#54545f; line-height:1.7;">As melhores bicicletas para trilhas, cidade e competição. Qualidade premium com preços que cabem no seu pedal.</p>
-      <div class="fade-up fade-up-d4 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"><a href="#produtos" id="hero-cta" class="btn-primary px-8 py-3.5 rounded-xl text-white font-semibold text-center"><span>Ver Coleção</span></a> <a href="#sobre" class="px-8 py-3.5 rounded-xl font-semibold text-center transition" style="border:1px solid rgba(17,17,17,0.14); color:#333333;" onmouseenter="this.style.borderColor='rgba(232,93,4,0.55)';this.style.color='#111111'" onmouseleave="this.style.borderColor='rgba(17,17,17,0.14)';this.style.color='#333333'">Saiba Mais</a>
-      </div>
-     </div>
-     <div class="flex-1 flex justify-center lg:justify-end">
-      <div id="weekly-product-card" class="weekly-product-showcase fade-up fade-up-d3" aria-label="Produto da semana">
-       <div class="weekly-product-media" data-weekly-media>
-        <span class="weekly-product-badge"><i data-lucide="sparkles" style="width:13px;height:13px;"></i> Produto da semana</span>
-        <img src="assets/images/products/moto-eletrica-fx2-principal.png" alt="Moto Elétrica FX2" class="weekly-product-image" data-weekly-image decoding="async">
-       </div>
-       <div class="weekly-product-body">
-        <div class="weekly-product-kicker" data-weekly-kicker>Escolha da Ciclodandi</div>
-        <h2 class="weekly-product-title" data-weekly-name>Moto Elétrica FX2</h2>
-        <p class="weekly-product-copy" data-weekly-copy>Elétrica pronta para acelerar sua rotina com conforto, estilo e potência.</p>
-        <div class="weekly-product-meta">
-         <div>
-          <span class="weekly-product-price-label">Por</span>
-          <strong class="weekly-product-price" data-weekly-price>R$ 5.990</strong>
-         </div>
-         <a href="pages/produto-1.html" class="weekly-product-link" data-weekly-link>Ver detalhes</a>
-        </div>
-        <div class="weekly-product-actions">
-         <a href="pages/produto-1.html" class="weekly-product-details" data-weekly-detail-link>Conhecer produto</a>
-         <button type="button" class="weekly-product-cart" onclick="addWeeklyProductToCart()" aria-label="Adicionar produto da semana ao carrinho">
-          <i data-lucide="shopping-bag" style="width:19px;height:19px;"></i>
-         </button>
-        </div>
+       <div class="fade-up fade-up-d4 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"><a href="#produtos" id="hero-cta" class="btn-primary px-8 py-3.5 rounded-xl text-white font-semibold text-center"><span>Ver Coleção</span></a> <a href="#sobre" class="hero-secondary-btn px-8 py-3.5 rounded-xl font-semibold text-center transition">Saiba Mais</a>
       </div>
      </div>
     </div>
-   </header><!-- Stats -->
+    </header><!-- Weekly Product -->
+   <section id="produto-semana" class="weekly-product-section scroll-section">
+    <div class="weekly-product-section-inner max-w-7xl mx-auto px-4 sm:px-6">
+     <div>
+      <div class="weekly-product-section-eyebrow">
+       <i data-lucide="sparkles" style="width:14px;height:14px;"></i> Produto da semana
+      </div>
+      <h2 class="weekly-product-section-title">Destaque escolhido para acelerar sua rotina</h2>
+      <p class="weekly-product-section-copy">Uma seleção especial da Ciclodandi com design marcante, economia no dia a dia e compra facilitada para quem quer sair pedalando ou eletrificar o caminho.</p>
+     </div>
+     <div id="weekly-product-card" class="weekly-product-showcase" aria-label="Produto da semana">
+      <div class="weekly-product-media" data-weekly-media>
+       <span class="weekly-product-badge"><i data-lucide="sparkles" style="width:13px;height:13px;"></i> Produto da semana</span>
+       <img src="assets/images/products/moto-eletrica-fx2-principal.png" alt="Moto Elétrica FX2" class="weekly-product-image" data-weekly-image decoding="async">
+      </div>
+      <div class="weekly-product-body">
+       <div class="weekly-product-kicker" data-weekly-kicker>Escolha da Ciclodandi</div>
+       <h2 class="weekly-product-title" data-weekly-name>Moto Elétrica FX2</h2>
+       <p class="weekly-product-copy" data-weekly-copy>Elétrica pronta para acelerar sua rotina com conforto, estilo e potência.</p>
+       <div class="weekly-product-meta">
+        <div>
+         <span class="weekly-product-price-label">Por</span>
+         <strong class="weekly-product-price" data-weekly-price>R$ 5.990</strong>
+        </div>
+        <a href="pages/produto.html?id=1" class="weekly-product-link" data-weekly-link>Ver detalhes</a>
+       </div>
+       <div class="weekly-product-actions">
+        <a href="pages/produto.html?id=1" class="weekly-product-details" data-weekly-detail-link>Conhecer produto</a>
+        <button type="button" class="weekly-product-cart" onclick="addWeeklyProductToCart()" aria-label="Adicionar produto da semana ao carrinho">
+         <i data-lucide="shopping-bag" style="width:19px;height:19px;"></i>
+        </button>
+       </div>
+      </div>
+     </div>
+     <div class="weekly-product-feature-list" aria-label="Diferenciais do produto da semana">
+      <div class="weekly-product-feature">
+       <strong>12x</strong>
+       <span>parcelamento disponível no cartão</span>
+      </div>
+      <div class="weekly-product-feature">
+       <strong>45 km</strong>
+       <span>autonomia estimada para uso urbano</span>
+      </div>
+      <div class="weekly-product-feature">
+       <strong>0,90</strong>
+       <span>menos de R$ 0,90 por recarga</span>
+      </div>
+     </div>
+    </div>
+   </section><!-- Stats -->
    <section style="background:#0f0f0f; border-bottom:1px solid rgba(255,255,255,0.04);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
      <div>
@@ -406,15 +862,15 @@
      </div>
     </div>
    </section><!-- Products -->
-   <section id="produtos" class="scroll-section py-16 sm:py-20" style="background:#0a0a0a;">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-     <div class="text-center mb-12">
+   <section id="produtos" class="scroll-section py-12 sm:py-14" style="background:#0a0a0a;">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6">
+     <div class="text-center mb-8">
       <h2 class="text-3xl sm:text-4xl font-black mb-3" style="font-family:'Outfit',sans-serif; color:#fff;">Destaques</h2>
       <p class="text-sm" style="color:#6a6a7a;">Nossas bicicletas mais procuradas</p>
      </div><!-- Filter tabs -->
-     <div class="flex justify-center gap-2 mb-10 flex-wrap" id="filter-tabs"><button onclick="filterProducts('todos')" class="filter-tab active px-5 py-2 rounded-full text-sm font-medium transition" style="background:#e85d04; color:#fff;">Todos</button> <button onclick="filterProducts('mountain')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Mountain</button> <button onclick="filterProducts('speed')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Speed</button> <button onclick="filterProducts('urbana')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Urbana</button> <button onclick="filterProducts('eletrica')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Elétrica</button>
+     <div class="flex justify-center gap-2 mb-8 flex-wrap" id="filter-tabs"><button onclick="filterProducts('todos')" class="filter-tab active px-5 py-2 rounded-full text-sm font-medium transition" style="background:#e85d04; color:#fff;">Todos</button> <button onclick="filterProducts('mountain')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Mountain</button> <button onclick="filterProducts('speed')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Speed</button> <button onclick="filterProducts('urbana')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Urbana</button> <button onclick="filterProducts('eletrica')" class="filter-tab px-5 py-2 rounded-full text-sm font-medium transition" style="background:rgba(255,255,255,0.05); color:#8a8a9a;">Elétrica</button>
      </div>
-     <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+     <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4"></div>
     </div>
    </section><!-- Categories -->
    <section id="categorias" class="scroll-section py-16 sm:py-20" style="background:#0f0f0f;">
@@ -568,32 +1024,101 @@
      <p id="cart-empty" class="text-center py-12 text-sm" style="color:#6a6a7a;">Seu carrinho está vazio</p>
     </div>
     <div id="cart-footer" class="p-5 hidden" style="border-top:1px solid rgba(255,255,255,0.06);">
+     <form id="cart-shipping-form" class="mb-4" style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px;background:rgba(255,255,255,0.025);">
+      <label for="cart-shipping-cep" class="block text-xs font-bold mb-2" style="color:#b0b0b0;">Calcular frete</label>
+      <div class="flex gap-2">
+       <input id="cart-shipping-cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" class="flex-1 rounded-lg px-3 py-2 text-sm" style="background:#0a0a0a;border:1px solid rgba(255,255,255,0.08);color:#fff;">
+       <button type="submit" class="px-3 rounded-lg text-sm font-bold inline-flex items-center gap-1" style="background:#151515;color:#e85d04;border:1px solid rgba(232,93,4,.25);">
+        <i data-lucide="map-pin" style="width:14px;height:14px;"></i><span>OK</span>
+       </button>
+      </div>
+      <p id="cart-shipping-result" class="text-xs mt-2" style="color:#8a8a9a;">Informe seu CEP para calcular prazo e entrega.</p>
+     </form>
+     <div class="flex justify-between mb-2"><span class="font-semibold" style="color:#b0b0b0;">Subtotal:</span> <span id="cart-subtotal" class="font-bold" style="color:#fff;">R$ 0</span></div>
+     <div class="flex justify-between mb-4"><span class="font-semibold" style="color:#b0b0b0;">Frete:</span> <span id="cart-shipping-total" class="font-bold" style="color:#fff;">A calcular</span></div>
      <div class="flex justify-between mb-4"><span class="font-semibold" style="color:#b0b0b0;">Total:</span> <span id="cart-total" class="font-bold text-lg" style="color:#fff;">R$ 0</span>
      </div><button onclick="checkout()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"><span>Finalizar Pedido</span></button>
     </div>
    </div>
   </div>
+  <script src="assets/js/ciclodandi-shop.js"></script>
   <script>
+
 // Products data
-const products = [
-  { id:1, name:"Moto Elétrica FX2", cat:"eletrica", price:5990, oldPrice:null, icon:"battery-charging", image:"assets/images/products/moto-eletrica-fx2-principal.png", tag:"Promoção", stars:5 },
-  { id:2, name:"Bike Branca Aro Roxo", cat:"mountain", price:6899, oldPrice:null, icon:"mountain", image:"assets/images/products/bike-branca-aro-roxo.png", tag:"Nova", stars:5 },
-  { id:3, name:"Moto Elétrica Azul", cat:"eletrica", price:5990, oldPrice:null, icon:"battery-charging", image:"assets/images/products/moto-eletrica-azul.jpg", tag:"Promoção", stars:5 },
-  { id:4, name:"Thunder E-500", cat:"eletrica", price:8990, oldPrice:null, icon:"battery-charging", tag:"Premium", stars:5 },
-  { id:5, name:"Rock Climber Pro", cat:"mountain", price:5490, oldPrice:6200, icon:"mountain", tag:null, stars:4 },
-  { id:6, name:"Sprint Carbon", cat:"speed", price:7850, oldPrice:null, icon:"flame", tag:"Top", stars:5 },
-];
+let products = window.CiclodandiShop.getProducts();
 
 let cart = [];
+let cartShippingQuote = null;
+let cartShippingStatus = '';
 let currentFilter = 'todos';
-const weeklyProductId = 1;
+const weeklyProductId = '1';
+
+function initHeroCarousel() {
+  const carousel = document.querySelector('[data-hero-carousel]');
+  const hero = carousel?.closest('.hero-bg');
+  const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+  const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
+  const prevButton = document.querySelector('[data-hero-prev]');
+  const nextButton = document.querySelector('[data-hero-next]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let currentSlide = 0;
+  let timer = null;
+
+  if (!carousel || slides.length === 0) return;
+
+  function setSlide(index) {
+    currentSlide = (index + slides.length) % slides.length;
+    slides.forEach((slide, slideIndex) => {
+      slide.classList.toggle('active', slideIndex === currentSlide);
+    });
+    dots.forEach((dot, dotIndex) => {
+      const isActive = dotIndex === currentSlide;
+      dot.classList.toggle('active', isActive);
+      if (isActive) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
+  function nextSlide() {
+    setSlide(currentSlide + 1);
+  }
+
+  function restartTimer() {
+    if (timer) window.clearInterval(timer);
+    if (!reduceMotion) timer = window.setInterval(nextSlide, 5200);
+  }
+
+  function handleManualChange(index) {
+    setSlide(index);
+    restartTimer();
+  }
+
+  prevButton?.addEventListener('click', () => handleManualChange(currentSlide - 1));
+  nextButton?.addEventListener('click', () => handleManualChange(currentSlide + 1));
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => handleManualChange(index));
+  });
+
+  hero?.addEventListener('mouseenter', () => {
+    if (timer) window.clearInterval(timer);
+  });
+  hero?.addEventListener('mouseleave', restartTimer);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && timer) window.clearInterval(timer);
+    else restartTimer();
+  });
+
+  setSlide(0);
+  restartTimer();
+}
 
 function getProductCategoryLabel(cat) {
-  return cat === 'eletrica' ? 'Elétrica' : cat === 'urbana' ? 'Urbana' : cat === 'speed' ? 'Speed' : 'Mountain Bike';
+  return window.CiclodandiShop ? window.CiclodandiShop.getCategoryLabel(cat) : (cat === 'eletrica' ? 'Elétrica' : cat === 'urbana' ? 'Urbana' : cat === 'speed' ? 'Speed' : 'Mountain Bike');
 }
 
 function renderWeeklyProduct() {
-  const p = products.find(x => x.id === weeklyProductId);
+  products = window.CiclodandiShop.getProducts();
+  const p = products.find(x => String(x.id) === String(weeklyProductId));
   const card = document.getElementById('weekly-product-card');
   if (!p || !card) return;
 
@@ -608,7 +1133,7 @@ function renderWeeklyProduct() {
   const copyEl = card.querySelector('[data-weekly-copy]');
   const link = card.querySelector('[data-weekly-link]');
   const detailLink = card.querySelector('[data-weekly-detail-link]');
-  const href = `pages/produto-${p.id}.html`;
+  const href = window.CiclodandiShop.getProductUrl(p);
 
   if (image && p.image) {
     image.src = p.image;
@@ -626,6 +1151,7 @@ function addWeeklyProductToCart() {
 }
 
 function renderProducts(filter) {
+  products = window.CiclodandiShop.getProducts();
   currentFilter = filter;
   const grid = document.getElementById('products-grid');
   const filtered = filter === 'todos' ? products : products.filter(p => p.cat === filter);
@@ -633,33 +1159,51 @@ function renderProducts(filter) {
   filtered.forEach((p, i) => {
     const stars = '★'.repeat(p.stars) + '☆'.repeat(5 - p.stars);
     const card = document.createElement('div');
-    card.className = 'product-card rounded-2xl overflow-hidden';
+    card.className = 'product-card rounded-lg sm:rounded-xl overflow-hidden';
     card.style.cssText = 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); animation:fadeUp 0.5s ease forwards; opacity:0; animation-delay:' + (i * 0.1) + 's;';
+    const detailUrl = window.CiclodandiShop.getProductUrl(p);
+    const productId = JSON.stringify(String(p.id));
+    const safeName = window.CiclodandiShop.escapeHtml(p.name);
+    const safeImage = window.CiclodandiShop.escapeHtml(p.image || '');
+    const safeTag = window.CiclodandiShop.escapeHtml(p.tag || '');
+    const safeCategory = window.CiclodandiShop.escapeHtml(getProductCategoryLabel(p.cat));
+    const safeIcon = window.CiclodandiShop.escapeHtml(p.icon || 'shopping-bag');
+    const price = window.CiclodandiShop.formatMoney(p.price);
+    const oldPrice = p.oldPrice ? window.CiclodandiShop.formatMoney(p.oldPrice) : '';
     card.innerHTML = `
-      <a href="pages/produto-${p.id}.html" class="block group">
+      <a href="${detailUrl}" class="block group" aria-label="Ver detalhes de ${safeName}">
         <div class="overflow-hidden product-card-media ${p.image ? 'has-image' : ''}" style="background:linear-gradient(135deg, rgba(232,93,4,0.06), rgba(26,26,46,0.5)); text-align:center;">
-          <div class="card-img group-hover:scale-110 transition-transform duration-300" style="display:flex;align-items:center;justify-content:center;">
-            ${p.image ? `<img src="${p.image}" alt="${p.name}" class="product-card-thumb" loading="lazy" decoding="async">` : `<i data-lucide="${p.icon}" style="width:84px;height:84px;color:#e85d04;stroke-width:1.75;"></i>`}
+          <div class="card-img group-hover:scale-105 transition-transform duration-300" style="display:flex;align-items:center;justify-content:center;">
+            ${p.image ? `<img src="${safeImage}" alt="${safeName}" class="product-card-thumb" loading="lazy" decoding="async">` : `<i data-lucide="${safeIcon}" style="width:54px;height:54px;color:#e85d04;stroke-width:1.75;"></i>`}
           </div>
         </div>
-        <div class="p-5">
-          <div class="flex items-center justify-between mb-2">
-            ${p.tag ? `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full" style="background:rgba(232,93,4,0.15); color:#e85d04;">${p.tag}</span>` : '<span></span>'}
-            <span class="text-xs" style="color:#e85d04;">${stars}</span>
+      </a>
+      <div class="product-card-content">
+        <div class="product-card-topline">
+          ${p.tag ? `<span class="product-card-tag">${safeTag}</span>` : '<span></span>'}
+          <span class="product-card-stars">${stars}</span>
+        </div>
+        <a href="${detailUrl}" class="product-card-title">${safeName}</a>
+        <p class="product-card-category">${safeCategory}</p>
+        <div class="product-card-price-row">
+          <div>
+            <span class="product-card-price">${price}</span>
+            ${oldPrice ? `<span class="product-card-old-price">${oldPrice}</span>` : ''}
           </div>
-          <h3 class="font-bold mb-1" style="font-family:'Outfit',sans-serif; color:#fff; font-size:15px;">${p.name}</h3>
-          <p class="text-xs mb-4" style="color:#6a6a7a; text-transform:capitalize;">${getProductCategoryLabel(p.cat)}</p>
-          <div class="flex items-end justify-between">
-            <div>
-              <span class="text-xl font-black" style="color:#fff;">R$ ${p.price.toLocaleString('pt-BR')}</span>
-              ${p.oldPrice ? `<span class="text-xs line-through ml-2" style="color:#4a4a5a;">R$ ${p.oldPrice.toLocaleString('pt-BR')}</span>` : ''}
-            </div>
-            <button onclick="event.preventDefault(); addToCart(${p.id})" class="w-10 h-10 rounded-xl flex items-center justify-center transition" style="background:#e85d04; color:#fff;" onmouseenter="this.style.background='#dc2f02'" onmouseleave="this.style.background='#e85d04'">
-              <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          <div class="product-card-actions">
+            <button type="button" onclick="toggleFavoriteFromCard(${productId})" class="product-card-action flex items-center justify-center transition" style="background:rgba(255,255,255,.06); color:#e85d04; border:1px solid rgba(232,93,4,.25);" onmouseenter="this.style.background='rgba(232,93,4,.14)'" onmouseleave="this.style.background='rgba(255,255,255,.06)'" aria-label="Favoritar ${safeName}">
+              <i data-lucide="heart" style="width:15px;height:15px;"></i>
+            </button>
+            <button type="button" onclick="addToCart(${productId})" class="product-card-action hidden sm:flex items-center justify-center transition" style="background:#151515; color:#e85d04; border:1px solid rgba(232,93,4,.25);" onmouseenter="this.style.background='rgba(232,93,4,.14)'" onmouseleave="this.style.background='#151515'" aria-label="Adicionar ${safeName} ao carrinho">
+              <i data-lucide="plus" style="width:15px;height:15px;"></i>
             </button>
           </div>
         </div>
-      </a>`;
+        <button type="button" onclick="buyNow(${productId})" class="product-card-buy-now" aria-label="Comprar ${safeName} agora">
+          <i data-lucide="shopping-bag" style="width:14px;height:14px;"></i>
+          <span>Comprar agora</span>
+        </button>
+      </div>`;
     grid.appendChild(card);
   });
   lucide.createIcons();
@@ -677,16 +1221,118 @@ function filterProducts(filter) {
 }
 
 function addToCart(id) {
-  const p = products.find(x => x.id === id);
-  const existing = cart.find(x => x.id === id);
+  const p = products.find(x => String(x.id) === String(id));
+  if (!p) return;
+  const existing = cart.find(x => String(x.id) === String(id));
   if (existing) existing.qty++;
   else cart.push({ ...p, qty: 1 });
+  invalidateCartShipping();
   updateCart();
   showToast(`${p.name} adicionado ao carrinho!`, p.icon);
 }
 
+function invalidateCartShipping() {
+  if (!cartShippingQuote) return;
+  cartShippingQuote = null;
+  cartShippingStatus = 'Carrinho alterado. Calcule o frete novamente.';
+}
+
+function getCartSubtotal() {
+  return window.CiclodandiShop.getCheckoutSubtotal(cart);
+}
+
+function renderCartShippingSummary() {
+  const subtotal = getCartSubtotal();
+  const subtotalEl = document.getElementById('cart-subtotal');
+  const shippingTotalEl = document.getElementById('cart-shipping-total');
+  const totalEl = document.getElementById('cart-total');
+  const resultEl = document.getElementById('cart-shipping-result');
+  if (subtotalEl) subtotalEl.textContent = window.CiclodandiShop.formatMoney(subtotal);
+
+  const hasQuote = cartShippingQuote && Number.isFinite(Number(cartShippingQuote.price));
+  const shippingPrice = hasQuote ? Number(cartShippingQuote.price || 0) : 0;
+  if (shippingTotalEl) {
+    shippingTotalEl.textContent = hasQuote
+      ? (shippingPrice > 0 ? window.CiclodandiShop.formatMoney(shippingPrice) : 'Gratis')
+      : 'A calcular';
+  }
+  if (totalEl) totalEl.textContent = window.CiclodandiShop.formatMoney(subtotal + shippingPrice);
+  if (resultEl) {
+    if (hasQuote) {
+      const address = cartShippingQuote.address || {};
+      const addressLabel = [address.city, address.state].filter(Boolean).join('/');
+      resultEl.textContent = `${cartShippingQuote.service}${addressLabel ? ` para ${addressLabel}` : ''}. Prazo: ${cartShippingQuote.deadlineDays} dias uteis.`;
+      resultEl.style.color = '#22c55e';
+    } else {
+      resultEl.textContent = cartShippingStatus || 'Informe seu CEP para calcular prazo e entrega.';
+      resultEl.style.color = cartShippingStatus ? '#e85d04' : '#8a8a9a';
+    }
+  }
+}
+
+async function calculateCartShipping(event) {
+  event.preventDefault();
+  if (!cart.length) return;
+  const input = document.getElementById('cart-shipping-cep');
+  if (!input || !window.CiclodandiShop) return;
+  input.value = window.CiclodandiShop.formatCepInput(input.value);
+  cartShippingStatus = 'Calculando frete...';
+  cartShippingQuote = null;
+  renderCartShippingSummary();
+  try {
+    cartShippingQuote = await window.CiclodandiShop.calculateShipping(cart, input.value);
+    input.value = cartShippingQuote.cepFormatted || window.CiclodandiShop.formatCepInput(input.value);
+    cartShippingStatus = '';
+  } catch (error) {
+    cartShippingStatus = error.message || 'Nao foi possivel calcular o frete.';
+  }
+  updateCart();
+}
+
+function getCartShippingForCheckout() {
+  return cartShippingQuote && Number.isFinite(Number(cartShippingQuote.price)) ? cartShippingQuote : null;
+}
+
+function isCartCheckoutItems(items) {
+  if (!Array.isArray(items) || items.length !== cart.length) return false;
+  return items.every((item) => {
+    const cartItem = cart.find((candidate) => String(candidate.id) === String(item.id));
+    return cartItem && Number(cartItem.qty || 1) === Number(item.qty || 1);
+  });
+}
+
+function toggleFavoriteFromCard(id) {
+  const p = products.find(x => String(x.id) === String(id));
+  if (!p || !window.CiclodandiShop) return;
+  if (!window.CiclodandiShop.getCurrentUser()) {
+    window.CiclodandiShop.showAuthModal({
+      message: 'Entre ou cadastre-se para salvar favoritos.',
+      onSuccess: () => toggleFavoriteFromCard(id)
+    });
+    return;
+  }
+  const added = window.CiclodandiShop.toggleFavoriteProduct(id);
+  showToast(added ? `${p.name} adicionado aos favoritos!` : `${p.name} removido dos favoritos!`, 'heart');
+}
+
+function startCheckout(items, retry) {
+  const checkoutItems = Array.isArray(items) ? items.filter(Boolean) : [];
+  if (!checkoutItems.length || !window.CiclodandiShop) return;
+  if (!window.CiclodandiShop.requireCustomerAuth(retry || (() => startCheckout(checkoutItems)))) return;
+  window.CiclodandiShop.openWhatsAppCheckout(checkoutItems, window.CiclodandiShop.getCurrentUser(), {
+    shipping: isCartCheckoutItems(checkoutItems) ? getCartShippingForCheckout() : null
+  });
+}
+
+function buyNow(id) {
+  const p = products.find(x => String(x.id) === String(id));
+  if (!p) return;
+  startCheckout([{ ...p, qty: 1 }], () => buyNow(id));
+}
+
 function removeFromCart(id) {
-  cart = cart.filter(x => x.id !== id);
+  cart = cart.filter(x => String(x.id) !== String(id));
+  invalidateCartShipping();
   updateCart();
 }
 
@@ -704,6 +1350,9 @@ function updateCart() {
     emptyEl.classList.remove('hidden');
     footerEl.classList.add('hidden');
     itemsEl.querySelectorAll('.cart-item').forEach(el => el.remove());
+    cartShippingQuote = null;
+    cartShippingStatus = '';
+    renderCartShippingSummary();
     return;
   }
   emptyEl.classList.add('hidden');
@@ -711,6 +1360,7 @@ function updateCart() {
 
   itemsEl.querySelectorAll('.cart-item').forEach(el => el.remove());
   cart.forEach(item => {
+    const itemId = JSON.stringify(String(item.id));
     const div = document.createElement('div');
     div.className = 'cart-item flex items-center gap-3 mb-4 p-3 rounded-xl';
     div.style.cssText = 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);';
@@ -722,12 +1372,11 @@ function updateCart() {
         <div class="font-semibold text-sm" style="color:#fff;">${item.name}</div>
         <div class="text-xs" style="color:#6a6a7a;">Qtd: ${item.qty} × R$ ${item.price.toLocaleString('pt-BR')}</div>
       </div>
-      <button onclick="removeFromCart(${item.id})" style="color:#6a6a7a;" onmouseenter="this.style.color='#dc2f02'" onmouseleave="this.style.color='#6a6a7a'"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
+      <button onclick="removeFromCart(${itemId})" style="color:#6a6a7a;" onmouseenter="this.style.color='#dc2f02'" onmouseleave="this.style.color='#6a6a7a'"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
     itemsEl.appendChild(div);
   });
   lucide.createIcons();
-  const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  document.getElementById('cart-total').textContent = `R$ ${totalPrice.toLocaleString('pt-BR')}`;
+  renderCartShippingSummary();
 }
 
 function toggleCart() {
@@ -759,16 +1408,14 @@ document.getElementById('contact-form').addEventListener('submit', function(e) {
   setTimeout(() => document.getElementById('form-success').classList.add('hidden'), 3000);
 });
 
+document.getElementById('cart-shipping-form')?.addEventListener('submit', calculateCartShipping);
+document.getElementById('cart-shipping-cep')?.addEventListener('input', (event) => {
+  event.currentTarget.value = window.CiclodandiShop.formatCepInput(event.currentTarget.value);
+});
+
 function checkout() {
   if (cart.length === 0) return;
-  const phone = "5511999999999";
-  let text = "Olá! Gostaria de finalizar meu pedido:\n\n";
-  cart.forEach(item => {
-    text += `- ${item.qty}x ${item.name} (R$ ${item.price.toLocaleString('pt-BR')})\n`;
-  });
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  text += `\n*Total: R$ ${total.toLocaleString('pt-BR')}*`;
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+  startCheckout(cart, () => checkout());
 }
 
 window.refreshThemeSensitiveUI = function refreshThemeSensitiveUI() {
@@ -779,9 +1426,23 @@ window.refreshThemeSensitiveUI = function refreshThemeSensitiveUI() {
 // Init
 document.getElementById('form-success').innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="check" style="width:16px;height:16px;"></i><span>Mensagem enviada com sucesso!</span></span>';
 document.querySelector('#cart-footer button').onclick = () => checkout();
-renderWeeklyProduct();
-renderProducts('todos');
-lucide.createIcons();
+initHeroCarousel();
+
+async function initCatalog() {
+  renderWeeklyProduct();
+  renderProducts('todos');
+
+  if (window.CiclodandiShop && typeof window.CiclodandiShop.loadProducts === 'function') {
+    await window.CiclodandiShop.loadProducts();
+    renderWeeklyProduct();
+    renderProducts(currentFilter);
+    updateCart();
+  }
+
+  lucide.createIcons();
+}
+
+initCatalog();
 </script>
 <script>
 try {
@@ -793,5 +1454,3 @@ try {
 <script src="assets/js/theme-toggle.js"></script>
 </body>
 </html>
-
-

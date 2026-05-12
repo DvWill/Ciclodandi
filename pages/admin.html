@@ -1,0 +1,2821 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo - Ciclodandi</title>
+  <script>
+    (() => {
+      try {
+        const theme = window.localStorage.getItem('ciclodandi-theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --admin-bg: #f9fafb;
+      --admin-card: #ffffff;
+      --admin-text: #111827;
+      --admin-muted: #6b7280;
+      --admin-input: #ffffff;
+      --admin-border: #e5e7eb;
+      --admin-primary: #f97316;
+      --admin-primary-strong: #ea580c;
+      --admin-primary-soft: rgba(249, 115, 22, 0.12);
+      --admin-danger: #dc2626;
+      --admin-success: #16a34a;
+      --admin-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --admin-bg: #0f172a;
+      --admin-card: #111827;
+      --admin-text: #e5e7eb;
+      --admin-muted: #9ca3af;
+      --admin-input: #1f2937;
+      --admin-border: #374151;
+      --admin-primary: #f97316;
+      --admin-primary-strong: #fb923c;
+      --admin-primary-soft: rgba(249, 115, 22, 0.16);
+      --admin-danger: #f87171;
+      --admin-success: #4ade80;
+      --admin-shadow: 0 22px 58px rgba(0, 0, 0, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: var(--admin-bg);
+      color: var(--admin-text);
+      font-family: 'Sora', Arial, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .admin-shell {
+      min-height: 100vh;
+      padding-left: 280px;
+      background: var(--admin-bg);
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 280px;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid var(--admin-border);
+      background: var(--admin-card);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 76px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--admin-border);
+    }
+
+    .sidebar-brand img {
+      width: auto;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .sidebar-title {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sidebar-title strong {
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .sidebar-title span {
+      color: var(--admin-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sidebar-nav {
+      display: grid;
+      gap: 4px;
+      padding: 14px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sidebar-link svg {
+      flex: 0 0 auto;
+    }
+
+    .sidebar-link.active,
+    .sidebar-link:hover {
+      background: var(--admin-primary-soft);
+      border-color: rgba(249, 115, 22, 0.26);
+      color: var(--admin-primary);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid var(--admin-border);
+    }
+
+    .workspace {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 76px;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--admin-border);
+      background: color-mix(in srgb, var(--admin-card) 92%, transparent);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .topbar-title {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .topbar-title h1 {
+      margin: 0;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .topbar-title span {
+      color: var(--admin-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-button {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+      color: var(--admin-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-button:hover,
+    .icon-button:focus-visible {
+      border-color: var(--admin-primary);
+      color: var(--admin-primary);
+      outline: 0;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border: 2px solid var(--admin-card);
+      border-radius: 999px;
+      background: var(--admin-primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-pill {
+      min-height: 42px;
+      padding: 4px 10px 4px 4px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+      color: var(--admin-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--admin-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', Arial, sans-serif;
+      font-weight: 900;
+    }
+
+    .avatar-pill span {
+      max-width: 170px;
+      overflow: hidden;
+      color: var(--admin-muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .page-main {
+      flex: 1;
+      width: 100%;
+      padding: 28px;
+    }
+
+    .page-heading {
+      margin-bottom: 24px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .page-heading h2 {
+      margin: 0;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .breadcrumb {
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-view {
+      display: grid;
+      gap: 18px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-card);
+      box-shadow: var(--admin-shadow);
+      padding: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .metric-card span {
+      color: var(--admin-muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .metric-card strong {
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.4fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .module-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .module-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+    }
+
+    .module-row-info {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .module-row-info strong {
+      overflow: hidden;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .module-row-info span {
+      color: var(--admin-muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .module-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--admin-primary-soft);
+      color: var(--admin-primary);
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-card);
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--admin-border);
+      color: var(--admin-text);
+      font-size: 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .admin-table th {
+      color: var(--admin-muted);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .admin-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .grid-span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .card {
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-card);
+      box-shadow: var(--admin-shadow);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 18px 20px 0;
+    }
+
+    .card-title {
+      margin: 0;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field label,
+    .field > span {
+      color: var(--admin-text);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .input,
+    .select,
+    .rich-editor {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+      color: var(--admin-text);
+      outline: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input,
+    .select {
+      padding: 0 12px;
+    }
+
+    .select {
+      appearance: auto;
+    }
+
+    .input:focus,
+    .select:focus,
+    .rich-editor:focus {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+    }
+
+    .input[aria-invalid="true"],
+    .select[aria-invalid="true"] {
+      border-color: var(--admin-danger);
+    }
+
+    .field-error {
+      min-height: 14px;
+      color: var(--admin-danger);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      border: 1px solid var(--admin-border);
+      border-radius: 999px;
+      background: var(--admin-input);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--admin-muted);
+      transition: left 0.2s ease, background 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      left: 25px;
+      background: #ffffff;
+    }
+
+    .toggle-switch input:focus-visible + .toggle-track {
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+    }
+
+    .upload-area {
+      position: relative;
+      min-height: 174px;
+      border: 1px dashed var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+      color: var(--admin-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-area.is-dragging,
+    .upload-area:hover {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary-soft);
+    }
+
+    .upload-empty {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+    }
+
+    .upload-empty strong {
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .upload-empty span {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .media-preview {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+    }
+
+    .media-preview.is-primary {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
+    }
+
+    .media-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    html.dark .media-frame {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .media-frame img,
+    .media-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-meta {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px;
+    }
+
+    .media-name {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--admin-muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .media-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .media-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      border-radius: 999px;
+      background: var(--admin-primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 8px;
+    }
+
+    .mini-button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-card);
+      color: var(--admin-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mini-button:hover,
+    .mini-button:focus-visible {
+      border-color: var(--admin-primary);
+      color: var(--admin-primary);
+      outline: 0;
+    }
+
+    .mini-button.danger:hover,
+    .mini-button.danger:focus-visible {
+      border-color: var(--admin-danger);
+      color: var(--admin-danger);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rich-editor {
+      min-height: 178px;
+      padding: 12px;
+      line-height: 1.65;
+    }
+
+    .rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--admin-muted);
+    }
+
+    .rich-editor ul,
+    .rich-editor ol {
+      padding-left: 20px;
+    }
+
+    .rich-editor a {
+      color: var(--admin-primary);
+      text-decoration: underline;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .checkline {
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+      color: var(--admin-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .checkline input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--admin-primary);
+      flex: 0 0 auto;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 4px 0 0;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-primary {
+      border: 1px solid var(--admin-primary);
+      background: var(--admin-primary);
+      color: #ffffff;
+    }
+
+    .button-primary:hover,
+    .button-primary:focus-visible {
+      background: var(--admin-primary-strong);
+      border-color: var(--admin-primary-strong);
+      outline: 0;
+    }
+
+    .button-outline {
+      border: 1px solid var(--admin-border);
+      background: transparent;
+      color: var(--admin-text);
+    }
+
+    .button-outline:hover,
+    .button-outline:focus-visible {
+      border-color: var(--admin-primary);
+      color: var(--admin-primary);
+      outline: 0;
+    }
+
+    .product-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .product-row {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      background: var(--admin-input);
+    }
+
+    .product-thumb {
+      width: 54px;
+      height: 54px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--admin-primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--admin-primary);
+    }
+
+    .product-thumb img,
+    .product-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-info {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .product-info strong {
+      overflow: hidden;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .product-info span {
+      color: var(--admin-muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .product-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      padding: 18px;
+      border: 1px dashed var(--admin-border);
+      border-radius: 8px;
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .login-screen {
+      min-height: 100vh;
+      padding: 24px;
+      background: var(--admin-bg);
+      display: grid;
+      place-items: center;
+    }
+
+    .login-tools {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 5;
+    }
+
+    .login-card {
+      width: min(100%, 420px);
+    }
+
+    .login-logo {
+      display: block;
+      width: auto;
+      height: 68px;
+      margin: 0 auto 22px;
+      object-fit: contain;
+    }
+
+    .login-title {
+      margin: 0 0 8px;
+      color: var(--admin-text);
+      font-family: 'Outfit', Arial, sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .login-copy {
+      margin: 0 0 20px;
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .error-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.09);
+      color: var(--admin-danger);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      max-width: min(360px, calc(100vw - 32px));
+      transform: translateY(80px);
+      opacity: 0;
+      padding: 13px 16px;
+      border-radius: 8px;
+      background: var(--admin-primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 20px 50px rgba(249, 115, 22, 0.26);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1120px) {
+      .admin-shell {
+        padding-left: 0;
+      }
+
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        border-right: 0;
+        border-bottom: 1px solid var(--admin-border);
+      }
+
+      .sidebar-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .topbar {
+        position: sticky;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .content-grid,
+      .field-grid,
+      .spec-grid,
+      .metric-grid,
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-main {
+        padding: 22px 16px;
+      }
+
+      .topbar {
+        padding: 12px 16px;
+      }
+
+      .avatar-pill span {
+        display: none;
+      }
+
+      .page-heading h2 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar-nav,
+      .media-grid,
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .product-row {
+        grid-template-columns: 48px 1fr;
+      }
+
+      .product-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+
+      .form-actions .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite">Produto salvo.</div>
+
+  <section id="login-screen" class="login-screen">
+    <div class="login-tools">
+      <button type="button" data-theme-toggle onclick="toggleTheme()" class="icon-button" aria-label="Alternar tema">
+        <span data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon-star" style="width:18px;height:18px;"></i></span>
+      </button>
+    </div>
+
+    <form id="admin-login-form" class="login-card card">
+      <div class="card-body">
+        <img src="../assets/images/branding/logo-ciclodandi-cropped.png" alt="Ciclodandi" class="login-logo" decoding="async">
+        <h1 class="login-title">Painel Administrativo</h1>
+        <p class="login-copy">Acesso restrito para gest&atilde;o da loja.</p>
+        <div id="login-error" class="error-box"></div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="admin-email">E-mail</label>
+          <input id="admin-email" name="email" class="input" type="email" autocomplete="username" required>
+        </div>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="admin-password">Senha</label>
+          <input id="admin-password" name="password" class="input" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="button button-primary" type="submit" style="width:100%;"><i data-lucide="log-in" style="width:18px;height:18px;"></i>Entrar</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="admin-app" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="../assets/images/branding/logo-ciclodandi-cropped.png" alt="Ciclodandi" decoding="async">
+        <div class="sidebar-title">
+          <strong>Ciclodandi</strong>
+          <span>Admin</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Menu administrativo">
+        <a class="sidebar-link" href="#dashboard" data-admin-nav="dashboard"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>Dashboard</a>
+        <a class="sidebar-link active" href="#produtos" data-admin-nav="products"><i data-lucide="package" style="width:18px;height:18px;"></i>Produtos</a>
+        <a class="sidebar-link" href="#categorias" data-admin-nav="categories"><i data-lucide="tags" style="width:18px;height:18px;"></i>Categorias</a>
+        <a class="sidebar-link" href="#pedidos" data-admin-nav="orders"><i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>Pedidos</a>
+        <a class="sidebar-link" href="#clientes" data-admin-nav="customers"><i data-lucide="users" style="width:18px;height:18px;"></i>Clientes</a>
+        <a class="sidebar-link" href="#cupons" data-admin-nav="coupons"><i data-lucide="ticket-percent" style="width:18px;height:18px;"></i>Cupons</a>
+        <a class="sidebar-link" href="#avaliacoes" data-admin-nav="reviews"><i data-lucide="star" style="width:18px;height:18px;"></i>Avalia&ccedil;&otilde;es</a>
+        <a class="sidebar-link" href="#financeiro" data-admin-nav="finance"><i data-lucide="wallet" style="width:18px;height:18px;"></i>Financeiro</a>
+        <a class="sidebar-link" href="#relatorios" data-admin-nav="reports"><i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i>Relat&oacute;rios</a>
+        <a class="sidebar-link" href="#usuarios" data-admin-nav="users"><i data-lucide="user-cog" style="width:18px;height:18px;"></i>Usu&aacute;rios</a>
+        <a class="sidebar-link" href="#configuracoes" data-admin-nav="settings"><i data-lucide="settings" style="width:18px;height:18px;"></i>Configura&ccedil;&otilde;es</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="admin-logout" type="button" class="button button-outline" style="width:100%;">
+          <i data-lucide="log-out" style="width:18px;height:18px;"></i>Sair
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="topbar-view-title">Painel Administrativo</h1>
+          <span id="topbar-view-subtitle">Produtos / Novo cadastro</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-button" aria-label="Buscar" title="Buscar">
+            <i data-lucide="search" style="width:19px;height:19px;"></i>
+          </button>
+          <button type="button" class="icon-button" aria-label="Notifica&ccedil;&otilde;es" title="Notifica&ccedil;&otilde;es">
+            <i data-lucide="bell" style="width:19px;height:19px;"></i>
+            <span class="notification-badge">3</span>
+          </button>
+          <button type="button" data-theme-toggle onclick="toggleTheme()" class="icon-button" aria-label="Alternar tema" title="Alternar tema">
+            <span data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon-star" style="width:18px;height:18px;"></i></span>
+          </button>
+          <div id="admin-profile-pill" class="avatar-pill" title="admin@ciclodandi.com">
+            <span id="admin-profile-initial" class="avatar">A</span>
+            <span id="admin-profile-label">admin@ciclodandi.com</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-main">
+        <div class="page-heading">
+          <h2 id="page-title">Adicionar Produto</h2>
+          <div id="page-breadcrumb" class="breadcrumb">Dashboard &gt; Produtos &gt; Adicionar Produto</div>
+        </div>
+
+        <section id="admin-dynamic-view" class="admin-view hidden"></section>
+
+        <form id="produto-form" class="content-grid" novalidate>
+          <input type="hidden" id="product-id" data-field="id">
+          <input type="hidden" id="product-image" data-field="image">
+          <input type="hidden" id="product-media-json" data-field="mediaJson">
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Informa&ccedil;&otilde;es B&aacute;sicas</h3>
+            </div>
+            <div class="card-body">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="product-name">Nome do Produto</label>
+                  <input id="product-name" class="input" data-field="name" autocomplete="off" required>
+                  <div class="field-error" data-error-for="name"></div>
+                </div>
+                <div class="field">
+                  <label for="product-cat">Categoria</label>
+                  <select id="product-cat" class="select" data-field="cat" required>
+                    <option value="eletrica">El&eacute;trica</option>
+                    <option value="mountain">Mountain Bike</option>
+                    <option value="speed">Speed</option>
+                    <option value="urbana">Urbana</option>
+                  </select>
+                  <div class="field-error" data-error-for="cat"></div>
+                </div>
+                <div class="field">
+                  <label for="product-brand">Marca</label>
+                  <input id="product-brand" class="input" data-field="brand" autocomplete="off">
+                  <div class="field-error" data-error-for="brand"></div>
+                </div>
+                <div class="field">
+                  <label for="product-price">Pre&ccedil;o</label>
+                  <input id="product-price" class="input" data-field="price" inputmode="decimal" placeholder="R$ 0,00" required>
+                  <div class="field-error" data-error-for="price"></div>
+                </div>
+                <div class="field">
+                  <label for="product-promotional-price">Pre&ccedil;o Promocional</label>
+                  <input id="product-promotional-price" class="input" data-field="promotionalPrice" inputmode="decimal" placeholder="R$ 0,00">
+                  <div class="field-error" data-error-for="promotionalPrice"></div>
+                </div>
+                <div class="field">
+                  <label for="product-sku">SKU</label>
+                  <input id="product-sku" class="input" data-field="sku" autocomplete="off" required>
+                  <div class="field-error" data-error-for="sku"></div>
+                </div>
+                <div class="field">
+                  <label for="product-stock">Estoque</label>
+                  <input id="product-stock" class="input" data-field="stock" type="number" min="0" required>
+                  <div class="field-error" data-error-for="stock"></div>
+                </div>
+                <div class="field">
+                  <span>Status</span>
+                  <label class="toggle-switch" for="product-active">
+                    <input id="product-active" data-field="active" type="checkbox" checked>
+                    <span class="toggle-track" aria-hidden="true"></span>
+                    <span>Ativo</span>
+                  </label>
+                  <div class="field-error" data-error-for="active"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Imagens</h3>
+            </div>
+            <div class="card-body">
+              <label id="upload-area" class="upload-area" for="product-upload">
+                <span class="upload-empty">
+                  <i data-lucide="upload-cloud" style="width:38px;height:38px;color:var(--admin-primary);"></i>
+                  <strong>Arraste ou selecione m&iacute;dias</strong>
+                  <span>Imagens e v&iacute;deos para o carrossel</span>
+                </span>
+              </label>
+              <input id="product-upload" type="file" accept="image/*,video/*" multiple hidden>
+              <div id="media-preview-list" class="media-grid"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Descri&ccedil;&atilde;o</h3>
+            </div>
+            <div class="card-body">
+              <div class="editor-toolbar" aria-label="Ferramentas do editor">
+                <button class="mini-button" type="button" data-editor-command="bold" aria-label="Bold" title="Bold"><i data-lucide="bold" style="width:16px;height:16px;"></i></button>
+                <button class="mini-button" type="button" data-editor-command="italic" aria-label="Italic" title="Italic"><i data-lucide="italic" style="width:16px;height:16px;"></i></button>
+                <button class="mini-button" type="button" data-editor-command="underline" aria-label="Underline" title="Underline"><i data-lucide="underline" style="width:16px;height:16px;"></i></button>
+                <button class="mini-button" type="button" data-editor-command="insertUnorderedList" aria-label="Lista" title="Lista"><i data-lucide="list" style="width:16px;height:16px;"></i></button>
+                <button class="mini-button" type="button" data-editor-command="createLink" aria-label="Link" title="Link"><i data-lucide="link" style="width:16px;height:16px;"></i></button>
+              </div>
+              <div id="product-description-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Descri&ccedil;&atilde;o detalhada do produto..."></div>
+              <textarea id="product-description" data-field="description" hidden></textarea>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Especifica&ccedil;&otilde;es</h3>
+            </div>
+            <div class="card-body">
+              <div class="spec-grid">
+                <div class="field"><label for="spec-autonomia">Autonomia</label><input id="spec-autonomia" class="input" data-field="specAutonomia"></div>
+                <div class="field"><label for="spec-velocidade">Velocidade M&aacute;xima</label><input id="spec-velocidade" class="input" data-field="specVelocidade"></div>
+                <div class="field"><label for="spec-motor">Motor</label><input id="spec-motor" class="input" data-field="specMotor"></div>
+                <div class="field"><label for="spec-bateria">Bateria</label><input id="spec-bateria" class="input" data-field="specBateria"></div>
+                <div class="field"><label for="spec-carga">Tempo de Carga</label><input id="spec-carga" class="input" data-field="specCarga"></div>
+                <div class="field"><label for="spec-peso">Peso</label><input id="spec-peso" class="input" data-field="specPeso"></div>
+                <div class="field"><label for="spec-garantia">Garantia</label><input id="spec-garantia" class="input" data-field="specGarantia"></div>
+                <div class="field"><label for="spec-cor">Cor</label><input id="spec-cor" class="input" data-field="specCor"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recursos</h3>
+            </div>
+            <div class="card-body">
+              <div class="features-grid">
+                <label class="checkline"><input type="checkbox" name="feature" value="Freio eletrico">Freio el&eacute;trico</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Suspensao dianteira">Suspens&atilde;o dianteira</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Display digital">Display digital</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Luzes LED">Luzes LED</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Alarme">Alarme</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Marchas">Marchas</label>
+                <label class="checkline"><input type="checkbox" name="feature" value="Outros">Outros</label>
+              </div>
+            </div>
+          </section>
+
+          <section id="lista-produtos" class="card">
+            <div class="card-header">
+              <h3 class="card-title">Produtos Cadastrados</h3>
+            </div>
+            <div class="card-body">
+              <div id="admin-products-list" class="product-list"></div>
+            </div>
+          </section>
+
+          <div class="form-actions grid-span-2">
+            <button id="cancel-edit" type="button" class="button button-outline"><i data-lucide="x" style="width:18px;height:18px;"></i>Cancelar</button>
+            <button type="submit" class="button button-primary"><i data-lucide="save" style="width:18px;height:18px;"></i>Salvar Produto</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </section>
+
+  <script src="../assets/js/ciclodandi-shop.js"></script>
+  <script>
+    const shop = window.CiclodandiShop;
+    const loginScreen = document.getElementById('login-screen');
+    const adminApp = document.getElementById('admin-app');
+    const form = document.getElementById('produto-form');
+    const descriptionEditor = document.getElementById('product-description-editor');
+    const descriptionTextarea = document.getElementById('product-description');
+    const uploadArea = document.getElementById('upload-area');
+    const uploadInput = document.getElementById('product-upload');
+    const mediaPreviewList = document.getElementById('media-preview-list');
+    const imageInput = document.getElementById('product-image');
+    const mediaJsonInput = document.getElementById('product-media-json');
+    const adminSessionKey = 'ciclodandi-admin-api-session';
+    const adminDynamicView = document.getElementById('admin-dynamic-view');
+    const pageTitle = document.getElementById('page-title');
+    const pageBreadcrumb = document.getElementById('page-breadcrumb');
+    const topbarViewTitle = document.getElementById('topbar-view-title');
+    const topbarViewSubtitle = document.getElementById('topbar-view-subtitle');
+    const adminStoragePrefix = 'ciclodandi-admin-module-';
+    const blockedAdminViews = new Set(['banners', 'pages', 'blog']);
+
+    const defaultFields = {
+      id: '',
+      image: '',
+      mediaJson: '',
+      name: '',
+      cat: 'eletrica',
+      brand: 'Ciclodandi',
+      price: '',
+      promotionalPrice: '',
+      sku: '',
+      stock: '0',
+      active: true,
+      description: '',
+      specAutonomia: '',
+      specVelocidade: '',
+      specMotor: '',
+      specBateria: '',
+      specCarga: '',
+      specPeso: '',
+      specGarantia: '',
+      specCor: ''
+    };
+
+    let formState = {
+      fields: { ...defaultFields },
+      media: [],
+      descriptionHtml: ''
+    };
+    let adminProducts = [];
+    let currentView = 'products';
+
+    const defaultCategories = [
+      { id: 'cat-eletrica', name: 'Elétrica', slug: 'eletrica', description: 'Potência e tecnologia', active: true },
+      { id: 'cat-mountain', name: 'Mountain Bike', slug: 'mountain', description: 'Trilhas e aventura', active: true },
+      { id: 'cat-speed', name: 'Speed', slug: 'speed', description: 'Velocidade e performance', active: true },
+      { id: 'cat-urbana', name: 'Urbana', slug: 'urbana', description: 'Uso diário na cidade', active: true }
+    ];
+
+    const moduleLabels = {
+      dashboard: ['Dashboard', 'Visão geral da operação'],
+      products: ['Adicionar Produto', 'Produtos / Novo cadastro'],
+      categories: ['Categorias', 'Organização do catálogo'],
+      orders: ['Pedidos', 'Acompanhamento comercial'],
+      customers: ['Clientes', 'Cadastro e relacionamento'],
+      coupons: ['Cupons', 'Promoções e descontos'],
+      reviews: ['Avaliações', 'Prova social e reputação'],
+      finance: ['Financeiro', 'Receitas e despesas'],
+      reports: ['Relatórios', 'Indicadores da loja'],
+      users: ['Usuários', 'Equipe administrativa'],
+      settings: ['Configurações', 'Preferências da loja']
+    };
+
+    const moduleConfigs = {
+      categories: {
+        storageKey: 'categories',
+        defaults: defaultCategories,
+        title: 'Categorias',
+        createLabel: 'Adicionar categoria',
+        saveLabel: 'Salvar categoria',
+        empty: 'Nenhuma categoria cadastrada.',
+        fields: [
+          { name: 'name', label: 'Nome', required: true },
+          { name: 'slug', label: 'Slug', required: true },
+          { name: 'description', label: 'Descrição', type: 'textarea' },
+          { name: 'active', label: 'Ativa', type: 'checkbox', defaultValue: true }
+        ],
+        meta: (item) => `${item.slug || 'sem-slug'} / ${item.description || 'Sem descrição'}`
+      },
+      orders: {
+        storageKey: 'orders',
+        title: 'Pedidos',
+        createLabel: 'Registrar pedido',
+        saveLabel: 'Salvar pedido',
+        empty: 'Nenhum pedido cadastrado.',
+        fields: [
+          { name: 'customer', label: 'Cliente', required: true },
+          { name: 'product', label: 'Produto', required: true },
+          { name: 'total', label: 'Total', type: 'number', required: true },
+          { name: 'status', label: 'Status', type: 'select', options: ['Novo', 'Em atendimento', 'Pago', 'Entregue', 'Cancelado'], defaultValue: 'Novo' },
+          { name: 'date', label: 'Data', type: 'date' }
+        ],
+        meta: (item) => `${formatMoney(item.total)} / ${item.status || 'Novo'} / ${item.date || 'Sem data'}`
+      },
+      customers: {
+        storageKey: 'customers',
+        title: 'Clientes',
+        createLabel: 'Adicionar cliente',
+        saveLabel: 'Salvar cliente',
+        empty: 'Nenhum cliente cadastrado.',
+        fields: [
+          { name: 'name', label: 'Nome', required: true },
+          { name: 'email', label: 'E-mail', type: 'email', required: true },
+          { name: 'phone', label: 'Telefone' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Ativo', 'Inativo'], defaultValue: 'Ativo' }
+        ],
+        meta: (item) => `${item.email || 'sem e-mail'} / ${item.phone || 'sem telefone'} / ${item.status || 'Ativo'}`
+      },
+      coupons: {
+        storageKey: 'coupons',
+        title: 'Cupons',
+        createLabel: 'Criar cupom',
+        saveLabel: 'Salvar cupom',
+        empty: 'Nenhum cupom cadastrado.',
+        fields: [
+          { name: 'code', label: 'Código', required: true },
+          { name: 'discount', label: 'Desconto', required: true },
+          { name: 'expiresAt', label: 'Validade', type: 'date' },
+          { name: 'active', label: 'Ativo', type: 'checkbox', defaultValue: true }
+        ],
+        meta: (item) => `${item.discount || '0'} de desconto / ${item.expiresAt || 'sem validade'} / ${item.active === false ? 'Inativo' : 'Ativo'}`
+      },
+      reviews: {
+        storageKey: 'reviews',
+        title: 'Avaliações',
+        createLabel: 'Adicionar avaliação',
+        saveLabel: 'Salvar avaliação',
+        empty: 'Nenhuma avaliação cadastrada.',
+        fields: [
+          { name: 'customer', label: 'Cliente', required: true },
+          { name: 'product', label: 'Produto', required: true },
+          { name: 'stars', label: 'Estrelas', type: 'number', defaultValue: 5 },
+          { name: 'comment', label: 'Comentário', type: 'textarea' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Pendente', 'Aprovada', 'Reprovada'], defaultValue: 'Pendente' }
+        ],
+        meta: (item) => `${item.stars || 5} estrelas / ${item.status || 'Pendente'}`
+      },
+      banners: {
+        storageKey: 'banners',
+        title: 'Banners',
+        createLabel: 'Criar banner',
+        saveLabel: 'Salvar banner',
+        empty: 'Nenhum banner cadastrado.',
+        fields: [
+          { name: 'title', label: 'Título', required: true },
+          { name: 'subtitle', label: 'Subtítulo' },
+          { name: 'image', label: 'Imagem/URL' },
+          { name: 'link', label: 'Link' },
+          { name: 'active', label: 'Ativo', type: 'checkbox', defaultValue: true }
+        ],
+        meta: (item) => `${item.subtitle || 'sem subtítulo'} / ${item.active === false ? 'Inativo' : 'Ativo'}`
+      },
+      pages: {
+        storageKey: 'pages',
+        title: 'Páginas',
+        createLabel: 'Criar página',
+        saveLabel: 'Salvar página',
+        empty: 'Nenhuma página cadastrada.',
+        fields: [
+          { name: 'title', label: 'Título', required: true },
+          { name: 'slug', label: 'Slug', required: true },
+          { name: 'content', label: 'Conteúdo', type: 'textarea' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Rascunho', 'Publicada'], defaultValue: 'Rascunho' }
+        ],
+        meta: (item) => `${item.slug || 'sem-slug'} / ${item.status || 'Rascunho'}`
+      },
+      blog: {
+        storageKey: 'blog',
+        title: 'Blog',
+        createLabel: 'Criar post',
+        saveLabel: 'Salvar post',
+        empty: 'Nenhum post cadastrado.',
+        fields: [
+          { name: 'title', label: 'Título', required: true },
+          { name: 'author', label: 'Autor', defaultValue: 'Ciclodandi' },
+          { name: 'excerpt', label: 'Resumo', type: 'textarea' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Rascunho', 'Publicado'], defaultValue: 'Rascunho' }
+        ],
+        meta: (item) => `${item.author || 'Ciclodandi'} / ${item.status || 'Rascunho'}`
+      },
+      finance: {
+        storageKey: 'finance',
+        title: 'Financeiro',
+        createLabel: 'Lançar movimentação',
+        saveLabel: 'Salvar lançamento',
+        empty: 'Nenhum lançamento financeiro cadastrado.',
+        fields: [
+          { name: 'description', label: 'Descrição', required: true },
+          { name: 'type', label: 'Tipo', type: 'select', options: ['Receita', 'Despesa'], defaultValue: 'Receita' },
+          { name: 'amount', label: 'Valor', type: 'number', required: true },
+          { name: 'date', label: 'Data', type: 'date' },
+          { name: 'status', label: 'Status', type: 'select', options: ['Previsto', 'Pago'], defaultValue: 'Previsto' }
+        ],
+        meta: (item) => `${item.type || 'Receita'} / ${formatMoney(item.amount)} / ${item.status || 'Previsto'}`
+      },
+      users: {
+        storageKey: 'users',
+        title: 'Usuários',
+        createLabel: 'Adicionar usuário',
+        saveLabel: 'Salvar usuário',
+        empty: 'Nenhum usuário cadastrado.',
+        defaults: [{ id: 'admin-user', name: 'Administrador', email: 'admin@ciclodandi.com', role: 'Administrador', active: true }],
+        fields: [
+          { name: 'name', label: 'Nome', required: true },
+          { name: 'email', label: 'E-mail', type: 'email', required: true },
+          { name: 'role', label: 'Perfil', type: 'select', options: ['Administrador', 'Editor', 'Vendedor'], defaultValue: 'Vendedor' },
+          { name: 'active', label: 'Ativo', type: 'checkbox', defaultValue: true }
+        ],
+        meta: (item) => `${item.email || 'sem e-mail'} / ${item.role || 'Vendedor'} / ${item.active === false ? 'Inativo' : 'Ativo'}`
+      }
+    };
+
+    function getAdminSession() {
+      try {
+        const raw = window.sessionStorage.getItem(adminSessionKey) || window.localStorage.getItem(adminSessionKey);
+        if (raw) window.localStorage.removeItem(adminSessionKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function setAdminSession(session) {
+      window.sessionStorage.setItem(adminSessionKey, JSON.stringify(session));
+      window.localStorage.removeItem(adminSessionKey);
+    }
+
+    function clearAdminSession() {
+      window.sessionStorage.removeItem(adminSessionKey);
+      window.localStorage.removeItem(adminSessionKey);
+    }
+
+    function getAdminUser() {
+      const session = getAdminSession();
+      return session?.user || { email: 'admin@ciclodandi.com', name: 'Administrador', role: 'admin' };
+    }
+
+    function isSeller() {
+      return getAdminUser().role === 'seller';
+    }
+
+    function normalizeAdminView(view) {
+      const requested = view || 'products';
+      if (blockedAdminViews.has(requested)) return 'products';
+      if (isSeller() && requested !== 'products') return 'products';
+      if (requested === 'dashboard' || requested === 'products' || moduleConfigs[requested]) return requested;
+      if (requested === 'reports' || requested === 'settings') return requested;
+      return 'products';
+    }
+
+    function updateAdminIdentity() {
+      const user = getAdminUser();
+      const label = document.getElementById('admin-profile-label');
+      const initial = document.getElementById('admin-profile-initial');
+      const pill = document.getElementById('admin-profile-pill');
+      const email = user.email || 'admin@ciclodandi.com';
+      const name = user.role === 'seller' ? 'Vendedor' : (user.name || 'Administrador');
+
+      if (label) label.textContent = `${name} / ${email}`;
+      if (initial) initial.textContent = name.charAt(0).toUpperCase();
+      if (pill) pill.title = `${name} - ${email}`;
+    }
+
+    function applyAdminRoleUi() {
+      const seller = isSeller();
+      document.querySelectorAll('[data-admin-nav]').forEach((link) => {
+        link.classList.toggle('hidden', seller && link.dataset.adminNav !== 'products');
+      });
+
+      const productsList = document.getElementById('lista-produtos');
+      if (productsList) productsList.classList.toggle('hidden', seller);
+      updateAdminIdentity();
+    }
+
+    function getAdminHeaders(extra = {}) {
+      const session = getAdminSession();
+      return {
+        ...extra,
+        ...(session && session.token ? { Authorization: `Bearer ${session.token}` } : {})
+      };
+    }
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: getAdminHeaders(options.headers || {})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || payload.ok === false) {
+        throw new Error(payload.error || 'Nao foi possivel comunicar com o servidor.');
+      }
+      return payload;
+    }
+
+    async function loginAdmin(email, password) {
+      const payload = await apiRequest('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      setAdminSession(payload);
+      return payload;
+    }
+
+    async function fetchAdminProducts() {
+      const payload = await apiRequest('/api/products?includeInactive=1');
+      adminProducts = Array.isArray(payload.products) ? payload.products : [];
+      return adminProducts;
+    }
+
+    async function saveProductToDatabase(product) {
+      const payload = await apiRequest('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(product)
+      });
+      return payload.product;
+    }
+
+    async function deleteProductFromDatabase(id) {
+      return apiRequest(`/api/products?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+    }
+
+    async function fetchGoogleReviews() {
+      const payload = await apiRequest('/api/google-reviews');
+      return payload;
+    }
+
+    async function fetchDatabaseCustomers() {
+      const payload = await apiRequest('/api/customers?admin=1&includeInactive=1');
+      return Array.isArray(payload.customers) ? payload.customers : [];
+    }
+
+    function uid(prefix = 'item') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function formatMoney(value) {
+      return shop.formatMoney ? shop.formatMoney(Number(value || 0)) : `R$ ${Number(value || 0).toLocaleString('pt-BR')}`;
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getModuleStorageKey(config) {
+      return config.nativeKey || `${adminStoragePrefix}${config.storageKey}`;
+    }
+
+    function getModuleItems(moduleKey) {
+      const config = moduleConfigs[moduleKey];
+      if (!config) return [];
+      const items = readJson(getModuleStorageKey(config), null);
+      if (Array.isArray(items)) return items;
+      const defaults = config.defaults || [];
+      writeJson(getModuleStorageKey(config), defaults);
+      return defaults;
+    }
+
+    function saveModuleItems(moduleKey, items) {
+      const config = moduleConfigs[moduleKey];
+      if (!config) return;
+      writeJson(getModuleStorageKey(config), items);
+      if (moduleKey === 'categories') updateCategoryOptions();
+    }
+
+    function normalizeFieldValue(field, value, checked) {
+      if (field.type === 'checkbox') return Boolean(checked);
+      if (field.type === 'number') return Number(value || 0);
+      return String(value || '').trim();
+    }
+
+    function statusValue(item) {
+      if ('active' in item) return item.active === false ? 'Inativo' : 'Ativo';
+      return item.status || '';
+    }
+
+    function renderStatusPill(item) {
+      const status = statusValue(item);
+      return status ? `<span class="status-pill">${shop.escapeHtml(status)}</span>` : '';
+    }
+
+    function renderModuleField(field, item = {}) {
+      const value = item[field.name] ?? field.defaultValue ?? '';
+      const required = field.required ? 'required' : '';
+      const safeName = shop.escapeHtml(field.name);
+      const safeLabel = shop.escapeHtml(field.label);
+
+      if (field.type === 'textarea') {
+        return `
+          <div class="field">
+            <label for="module-${safeName}">${safeLabel}</label>
+            <textarea id="module-${safeName}" class="input" data-module-field="${safeName}" rows="4" ${required}>${shop.escapeHtml(value)}</textarea>
+          </div>`;
+      }
+
+      if (field.type === 'select') {
+        const options = (field.options || []).map((option) => {
+          const selected = String(option) === String(value) ? 'selected' : '';
+          return `<option value="${shop.escapeHtml(option)}" ${selected}>${shop.escapeHtml(option)}</option>`;
+        }).join('');
+        return `
+          <div class="field">
+            <label for="module-${safeName}">${safeLabel}</label>
+            <select id="module-${safeName}" class="select" data-module-field="${safeName}" ${required}>${options}</select>
+          </div>`;
+      }
+
+      if (field.type === 'checkbox') {
+        const checked = value !== false ? 'checked' : '';
+        return `
+          <div class="field">
+            <span>${safeLabel}</span>
+            <label class="toggle-switch" for="module-${safeName}">
+              <input id="module-${safeName}" data-module-field="${safeName}" type="checkbox" ${checked}>
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span>Ativo</span>
+            </label>
+          </div>`;
+      }
+
+      return `
+        <div class="field">
+          <label for="module-${safeName}">${safeLabel}</label>
+          <input id="module-${safeName}" class="input" data-module-field="${safeName}" type="${field.type || 'text'}" value="${shop.escapeHtml(value)}" ${required}>
+        </div>`;
+    }
+
+    function renderGenericModule(moduleKey, editId = '') {
+      const config = moduleConfigs[moduleKey];
+      const items = getModuleItems(moduleKey);
+      const editItem = editId ? items.find((item) => String(item.id) === String(editId)) : null;
+      const formItem = editItem || {};
+      const list = items.length ? items.map((item) => {
+        const safeId = shop.escapeHtml(item.id);
+        const title = item.name || item.title || item.code || item.description || item.customer || 'Registro';
+        const meta = config.meta ? config.meta(item) : '';
+        return `
+          <article class="module-row">
+            <div class="module-row-info">
+              <strong>${shop.escapeHtml(title)}</strong>
+              <span>${shop.escapeHtml(meta)}</span>
+              ${renderStatusPill(item)}
+            </div>
+            <div class="module-actions">
+              <button class="mini-button" type="button" data-module-edit="${safeId}" aria-label="Editar" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px;"></i></button>
+              <button class="mini-button danger" type="button" data-module-delete="${safeId}" aria-label="Excluir" title="Excluir"><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
+            </div>
+          </article>`;
+      }).join('') : `<div class="empty-state">${shop.escapeHtml(config.empty)}</div>`;
+
+      adminDynamicView.innerHTML = `
+        <div class="module-grid">
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">${shop.escapeHtml(editItem ? config.saveLabel : config.createLabel)}</h3>
+            </div>
+            <div class="card-body">
+              <form data-module-form="${moduleKey}" data-edit-id="${shop.escapeHtml(editId)}">
+                <div class="field-grid">
+                  ${config.fields.map((field) => renderModuleField(field, formItem)).join('')}
+                </div>
+                <div class="form-actions" style="margin-top:16px;">
+                  <button type="button" class="button button-outline" data-module-clear>Limpar</button>
+                  <button type="submit" class="button button-primary">${shop.escapeHtml(config.saveLabel)}</button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">${shop.escapeHtml(config.title)} cadastrados</h3>
+            </div>
+            <div class="card-body">
+              <div class="module-list">${list}</div>
+            </div>
+          </section>
+        </div>`;
+
+      const moduleForm = adminDynamicView.querySelector('[data-module-form]');
+      moduleForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const currentItems = getModuleItems(moduleKey);
+        const payload = { id: editId || uid(moduleKey) };
+        config.fields.forEach((field) => {
+          const input = moduleForm.querySelector(`[data-module-field="${field.name}"]`);
+          payload[field.name] = normalizeFieldValue(field, input.value, input.checked);
+        });
+        payload.updatedAt = new Date().toISOString();
+        if (!editId) payload.createdAt = payload.updatedAt;
+        const nextItems = editId
+          ? currentItems.map((item) => String(item.id) === String(editId) ? { ...item, ...payload } : item)
+          : [payload, ...currentItems];
+        saveModuleItems(moduleKey, nextItems);
+        renderGenericModule(moduleKey);
+        showToast('Registro salvo.');
+      });
+
+      adminDynamicView.querySelector('[data-module-clear]').addEventListener('click', () => renderGenericModule(moduleKey));
+      adminDynamicView.querySelectorAll('[data-module-edit]').forEach((button) => {
+        button.addEventListener('click', () => renderGenericModule(moduleKey, button.dataset.moduleEdit));
+      });
+      adminDynamicView.querySelectorAll('[data-module-delete]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!window.confirm('Excluir este registro?')) return;
+          saveModuleItems(moduleKey, getModuleItems(moduleKey).filter((item) => String(item.id) !== String(button.dataset.moduleDelete)));
+          renderGenericModule(moduleKey);
+          showToast('Registro excluido.');
+        });
+      });
+
+      refreshIcons();
+    }
+
+    function updateCategoryOptions() {
+      const select = document.getElementById('product-cat');
+      if (!select) return;
+      const categories = getModuleItems('categories').filter((item) => item.active !== false);
+      const current = select.value || formState.fields.cat || 'eletrica';
+      select.innerHTML = categories.map((item) => `<option value="${shop.escapeHtml(item.slug)}">${shop.escapeHtml(item.name)}</option>`).join('');
+      select.value = categories.some((item) => item.slug === current) ? current : (categories[0]?.slug || 'eletrica');
+      formState.fields.cat = select.value;
+    }
+
+    async function ensureAdminProducts() {
+      try {
+        return await fetchAdminProducts();
+      } catch (error) {
+        return adminProducts;
+      }
+    }
+
+    function metricCard(label, value) {
+      return `<article class="metric-card"><span>${shop.escapeHtml(label)}</span><strong>${shop.escapeHtml(value)}</strong></article>`;
+    }
+
+    async function renderDashboard() {
+      const products = await ensureAdminProducts();
+      const active = products.filter((product) => product.active !== false).length;
+      const stock = products.reduce((sum, product) => sum + Number(product.stock || 0), 0);
+      const catalogValue = products.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.stock || 0), 0);
+      const orders = getModuleItems('orders');
+      const finance = getModuleItems('finance');
+      const revenue = finance
+        .filter((item) => item.type === 'Receita')
+        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+      adminDynamicView.innerHTML = `
+        <div class="metric-grid">
+          ${metricCard('Produtos', String(products.length))}
+          ${metricCard('Ativos', String(active))}
+          ${metricCard('Estoque total', String(stock))}
+          ${metricCard('Valor em estoque', formatMoney(catalogValue))}
+        </div>
+        <div class="module-grid">
+          <section class="card">
+            <div class="card-header"><h3 class="card-title">Atalhos</h3></div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <button class="button button-primary" type="button" data-go-view="products"><i data-lucide="package" style="width:18px;height:18px;"></i>Novo produto</button>
+                <button class="button button-outline" type="button" data-go-view="orders"><i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>Novo pedido</button>
+                <button class="button button-outline" type="button" data-go-view="reports"><i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i>Ver relatórios</button>
+              </div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header"><h3 class="card-title">Resumo comercial</h3></div>
+            <div class="card-body">
+              <table class="admin-table">
+                <tbody>
+                  <tr><th>Pedidos cadastrados</th><td>${orders.length}</td></tr>
+                  <tr><th>Receita lançada</th><td>${formatMoney(revenue)}</td></tr>
+                  <tr><th>Produto mais caro</th><td>${shop.escapeHtml(products.slice().sort((a, b) => Number(b.price || 0) - Number(a.price || 0))[0]?.name || 'Sem produto')}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <section class="card">
+          <div class="card-header"><h3 class="card-title">Produtos recentes</h3></div>
+          <div class="card-body">
+            <div class="module-list">
+              ${products.slice(0, 5).map((product) => `
+                <article class="module-row">
+                  <div class="module-row-info">
+                    <strong>${shop.escapeHtml(product.name)}</strong>
+                    <span>${shop.escapeHtml(shop.getCategoryLabel(product.cat))} / ${formatMoney(product.price)} / Estoque ${Number(product.stock || 0)}</span>
+                    ${renderStatusPill(product)}
+                  </div>
+                  <div class="module-actions">
+                    <button class="mini-button" type="button" data-edit-product="${shop.escapeHtml(product.id)}" aria-label="Editar" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px;"></i></button>
+                  </div>
+                </article>`).join('') || '<div class="empty-state">Nenhum produto cadastrado.</div>'}
+            </div>
+          </div>
+        </section>`;
+
+      adminDynamicView.querySelectorAll('[data-go-view]').forEach((button) => {
+        button.addEventListener('click', () => showAdminView(button.dataset.goView));
+      });
+      adminDynamicView.querySelectorAll('[data-edit-product]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          await showAdminView('products');
+          loadProduct(button.dataset.editProduct);
+        });
+      });
+      refreshIcons();
+    }
+
+    async function renderReports() {
+      const products = await ensureAdminProducts();
+      const categories = getModuleItems('categories');
+      const finance = getModuleItems('finance');
+      const expenses = finance.filter((item) => item.type === 'Despesa').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const revenue = finance.filter((item) => item.type === 'Receita').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const lowStock = products.filter((product) => Number(product.stock || 0) <= 2);
+
+      adminDynamicView.innerHTML = `
+        <div class="metric-grid">
+          ${metricCard('Receitas', formatMoney(revenue))}
+          ${metricCard('Despesas', formatMoney(expenses))}
+          ${metricCard('Saldo', formatMoney(revenue - expenses))}
+          ${metricCard('Estoque baixo', String(lowStock.length))}
+        </div>
+        <div class="module-grid">
+          <section class="card">
+            <div class="card-header"><h3 class="card-title">Produtos por categoria</h3></div>
+            <div class="card-body">
+              <table class="admin-table">
+                <thead><tr><th>Categoria</th><th>Produtos</th><th>Estoque</th></tr></thead>
+                <tbody>
+                  ${categories.map((category) => {
+                    const filtered = products.filter((product) => product.cat === category.slug);
+                    return `<tr><td>${shop.escapeHtml(category.name)}</td><td>${filtered.length}</td><td>${filtered.reduce((sum, product) => sum + Number(product.stock || 0), 0)}</td></tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header"><h3 class="card-title">Estoque baixo</h3></div>
+            <div class="card-body">
+              <div class="module-list">
+                ${lowStock.map((product) => `
+                  <article class="module-row">
+                    <div class="module-row-info">
+                      <strong>${shop.escapeHtml(product.name)}</strong>
+                      <span>${formatMoney(product.price)} / ${Number(product.stock || 0)} un.</span>
+                    </div>
+                    <div class="module-actions">
+                      <button class="mini-button" type="button" data-edit-product="${shop.escapeHtml(product.id)}" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px;"></i></button>
+                    </div>
+                  </article>`).join('') || '<div class="empty-state">Nenhum item com estoque baixo.</div>'}
+              </div>
+            </div>
+          </section>
+        </div>`;
+
+      adminDynamicView.querySelectorAll('[data-edit-product]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          await showAdminView('products');
+          loadProduct(button.dataset.editProduct);
+        });
+      });
+      refreshIcons();
+    }
+
+    async function renderGoogleReviews() {
+      adminDynamicView.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">Avaliações do Google</h3>
+            <button type="button" class="button button-outline" data-refresh-google-reviews>
+              <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>Atualizar
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="empty-state">Carregando avaliações do Google...</div>
+          </div>
+        </section>`;
+      refreshIcons();
+
+      let payload;
+      try {
+        payload = await fetchGoogleReviews();
+      } catch (error) {
+        payload = { ok: false, error: error.message, place: null, reviews: [] };
+      }
+
+      const place = payload.place || {};
+      const reviews = Array.isArray(payload.reviews) ? payload.reviews : [];
+      const configured = payload.configured !== false;
+
+      adminDynamicView.innerHTML = `
+        <div class="metric-grid">
+          ${metricCard('Nota Google', place.rating ? `${Number(place.rating).toFixed(1)} / 5` : '-')}
+          ${metricCard('Avaliações', String(place.userRatingCount || 0))}
+          ${metricCard('Carregadas', String(reviews.length))}
+          ${metricCard('Origem', configured ? 'Google Places' : 'Configurar')}
+        </div>
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">${shop.escapeHtml(place.name || 'Avaliações do Google')}</h3>
+            <div class="quick-actions">
+              <button type="button" class="button button-outline" data-refresh-google-reviews>
+                <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>Atualizar
+              </button>
+              ${place.googleMapsUri ? `<a class="button button-primary" href="${shop.escapeHtml(place.googleMapsUri)}" target="_blank" rel="noopener"><i data-lucide="external-link" style="width:18px;height:18px;"></i>Abrir no Google</a>` : ''}
+            </div>
+          </div>
+          <div class="card-body">
+            ${payload.ok ? `
+              <div class="module-list">
+                ${reviews.map((review) => `
+                  <article class="module-row">
+                    <div class="module-row-info">
+                      <strong>${shop.escapeHtml(review.author)}</strong>
+                      <span>${'★'.repeat(Math.round(review.rating || 0))}${'☆'.repeat(Math.max(0, 5 - Math.round(review.rating || 0)))} ${review.relativeTime ? `/ ${shop.escapeHtml(review.relativeTime)}` : ''}</span>
+                      <span>${shop.escapeHtml(review.text || 'Avaliação sem comentário escrito.')}</span>
+                    </div>
+                    <div class="module-actions">
+                      ${review.authorUri ? `<a class="mini-button" href="${shop.escapeHtml(review.authorUri)}" target="_blank" rel="noopener" aria-label="Perfil do autor" title="Perfil do autor"><i data-lucide="user" style="width:15px;height:15px;"></i></a>` : ''}
+                      ${review.googleMapsUri ? `<a class="mini-button" href="${shop.escapeHtml(review.googleMapsUri)}" target="_blank" rel="noopener" aria-label="Abrir avaliação" title="Abrir avaliação"><i data-lucide="external-link" style="width:15px;height:15px;"></i></a>` : ''}
+                    </div>
+                  </article>`).join('') || '<div class="empty-state">O Google não retornou comentários para este local.</div>'}
+              </div>
+            ` : `
+              <div class="empty-state">
+                ${shop.escapeHtml(payload.error || 'Não foi possível carregar avaliações do Google.')}
+                <br><br>
+                Configure GOOGLE_PLACES_API_KEY e mantenha GOOGLE_MAPS_PLACE_URL ou GOOGLE_PLACE_ID no .env local e nas variáveis da Vercel.
+              </div>
+            `}
+          </div>
+        </section>`;
+
+      adminDynamicView.querySelectorAll('[data-refresh-google-reviews]').forEach((button) => {
+        button.addEventListener('click', renderGoogleReviews);
+      });
+      refreshIcons();
+    }
+
+    async function renderDatabaseCustomers() {
+      adminDynamicView.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">Clientes cadastrados no banco</h3>
+            <button type="button" class="button button-outline" data-refresh-customers>
+              <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>Atualizar
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="empty-state">Carregando clientes do Neon...</div>
+          </div>
+        </section>`;
+      refreshIcons();
+
+      let customers = [];
+      let errorMessage = '';
+      try {
+        customers = await fetchDatabaseCustomers();
+      } catch (error) {
+        errorMessage = error.message;
+      }
+
+      adminDynamicView.innerHTML = `
+        <div class="metric-grid">
+          ${metricCard('Clientes', String(customers.length))}
+          ${metricCard('Ativos', String(customers.filter((customer) => customer.active !== false).length))}
+          ${metricCard('Com telefone', String(customers.filter((customer) => customer.phone).length))}
+          ${metricCard('Origem', 'Neon')}
+        </div>
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">Clientes</h3>
+            <button type="button" class="button button-outline" data-refresh-customers>
+              <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>Atualizar
+            </button>
+          </div>
+          <div class="card-body">
+            ${errorMessage ? `<div class="empty-state">${shop.escapeHtml(errorMessage)}</div>` : `
+              <table class="admin-table">
+                <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Status</th><th>Criado em</th></tr></thead>
+                <tbody>
+                  ${customers.map((customer) => `
+                    <tr>
+                      <td>${shop.escapeHtml(customer.name)}</td>
+                      <td>${shop.escapeHtml(customer.email)}</td>
+                      <td>${shop.escapeHtml(customer.phone || '-')}</td>
+                      <td>${customer.active === false ? 'Inativo' : 'Ativo'}</td>
+                      <td>${customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('pt-BR') : '-'}</td>
+                    </tr>`).join('') || '<tr><td colspan="5">Nenhum cliente cadastrado.</td></tr>'}
+                </tbody>
+              </table>
+            `}
+          </div>
+        </section>`;
+
+      adminDynamicView.querySelectorAll('[data-refresh-customers]').forEach((button) => {
+        button.addEventListener('click', renderDatabaseCustomers);
+      });
+      refreshIcons();
+    }
+
+    function renderSettings() {
+      const settingsKey = `${adminStoragePrefix}settings`;
+      const settings = readJson(settingsKey, {
+        storeName: 'Ciclodandi',
+        whatsapp: '5511999999999',
+        freeShipping: '2000',
+        maintenanceMode: false
+      });
+
+      adminDynamicView.innerHTML = `
+        <section class="card">
+          <div class="card-header"><h3 class="card-title">Configurações da loja</h3></div>
+          <div class="card-body">
+            <form id="settings-form">
+              <div class="field-grid">
+                <div class="field"><label for="settings-store">Nome da loja</label><input id="settings-store" class="input" name="storeName" value="${shop.escapeHtml(settings.storeName)}"></div>
+                <div class="field"><label for="settings-whatsapp">WhatsApp</label><input id="settings-whatsapp" class="input" name="whatsapp" value="${shop.escapeHtml(settings.whatsapp)}"></div>
+                <div class="field"><label for="settings-shipping">Frete grátis acima de</label><input id="settings-shipping" class="input" name="freeShipping" inputmode="decimal" value="${shop.escapeHtml(settings.freeShipping)}"></div>
+                <div class="field">
+                  <span>Modo manutenção</span>
+                  <label class="toggle-switch" for="settings-maintenance">
+                    <input id="settings-maintenance" name="maintenanceMode" type="checkbox" ${settings.maintenanceMode ? 'checked' : ''}>
+                    <span class="toggle-track" aria-hidden="true"></span>
+                    <span>Ativo</span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-actions" style="margin-top:16px;">
+                <button type="submit" class="button button-primary">Salvar configurações</button>
+              </div>
+            </form>
+          </div>
+        </section>`;
+
+      document.getElementById('settings-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        writeJson(settingsKey, {
+          storeName: data.get('storeName'),
+          whatsapp: data.get('whatsapp'),
+          freeShipping: data.get('freeShipping'),
+          maintenanceMode: Boolean(data.get('maintenanceMode'))
+        });
+        showToast('Configurações salvas.');
+      });
+    }
+
+    async function showAdminView(view) {
+      currentView = normalizeAdminView(view);
+      applyAdminRoleUi();
+      const [title, subtitle] = moduleLabels[currentView] || moduleLabels.products;
+      pageTitle.textContent = title;
+      pageBreadcrumb.textContent = `Dashboard > ${title}`;
+      topbarViewTitle.textContent = title;
+      topbarViewSubtitle.textContent = subtitle;
+
+      document.querySelectorAll('[data-admin-nav]').forEach((link) => {
+        link.classList.toggle('active', link.dataset.adminNav === currentView);
+      });
+
+      const productMode = currentView === 'products';
+      form.classList.toggle('hidden', !productMode);
+      adminDynamicView.classList.toggle('hidden', productMode);
+
+      if (productMode) {
+        pageBreadcrumb.textContent = 'Dashboard > Produtos > Adicionar Produto';
+        await renderProductList();
+        window.location.hash = 'produtos';
+        return;
+      }
+
+      if (currentView === 'dashboard') await renderDashboard();
+      else if (currentView === 'customers') await renderDatabaseCustomers();
+      else if (currentView === 'reviews') await renderGoogleReviews();
+      else if (currentView === 'reports') await renderReports();
+      else if (currentView === 'settings') renderSettings();
+      else if (moduleConfigs[currentView]) renderGenericModule(currentView);
+
+      const link = document.querySelector(`[data-admin-nav="${currentView}"]`);
+      if (link) window.location.hash = link.getAttribute('href').replace('#', '');
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function showLoginError(message) {
+      const error = document.getElementById('login-error');
+      error.textContent = message || '';
+      error.classList.toggle('show', Boolean(message));
+    }
+
+    function parseMoney(value) {
+      const text = String(value || '').trim();
+      if (!text) return 0;
+      const clean = text.replace(/[^\d,.]/g, '');
+      if (clean.includes(',')) return Number(clean.replace(/\./g, '').replace(',', '.')) || 0;
+      return Number(clean) || 0;
+    }
+
+    function categoryIcon(cat) {
+      if (cat === 'eletrica') return 'battery-charging';
+      if (cat === 'mountain') return 'mountain';
+      if (cat === 'speed') return 'flame';
+      return 'building-2';
+    }
+
+    function resolveAdminMediaSrc(src) {
+      if (!src) return '';
+      if (/^(data:|blob:|https?:|..\/)/i.test(src)) return src;
+      if (src.startsWith('assets/')) return `../${src}`;
+      return src;
+    }
+
+    function mediaTypeFromSrc(src, type = '') {
+      if (String(type).startsWith('video')) return 'video';
+      if (String(type).startsWith('image')) return 'image';
+      if (/^data:video|\.mp4($|\?)|\.webm($|\?)|\.ogg($|\?)/i.test(src || '')) return 'video';
+      return 'image';
+    }
+
+    function getPrimaryMedia(media = formState.media) {
+      return media.find((item) => item.isPrimary) || media[0] || null;
+    }
+
+    function normalizeMediaList(media) {
+      const normalized = (media || [])
+        .map((item, index) => ({
+          id: item.id || `media-${Date.now()}-${index}`,
+          type: mediaTypeFromSrc(item.src || item.url || item.path, item.type),
+          src: item.src || item.url || item.path || '',
+          name: item.name || `Midia ${index + 1}`,
+          isPrimary: Boolean(item.isPrimary)
+        }))
+        .filter((item) => item.src);
+
+      if (normalized.length && !normalized.some((item) => item.isPrimary)) {
+        normalized[0].isPrimary = true;
+      }
+
+      return normalized;
+    }
+
+    function syncMediaFields() {
+      const primary = getPrimaryMedia();
+      formState.fields.image = primary ? primary.src : '';
+      formState.fields.mediaJson = JSON.stringify(formState.media);
+      imageInput.value = formState.fields.image;
+      mediaJsonInput.value = formState.fields.mediaJson;
+    }
+
+    function hydrateFields() {
+      form.querySelectorAll('[data-field]').forEach((input) => {
+        const field = input.dataset.field;
+        if (!(field in formState.fields)) return;
+        if (input.type === 'checkbox') input.checked = Boolean(formState.fields[field]);
+        else input.value = formState.fields[field] ?? '';
+      });
+      descriptionEditor.innerHTML = formState.descriptionHtml || '';
+      descriptionTextarea.value = descriptionEditor.textContent.trim();
+      syncMediaFields();
+      renderMediaPreviews();
+      clearValidation();
+    }
+
+    function setFormState(next = {}) {
+      formState = {
+        fields: { ...defaultFields, ...(next.fields || {}) },
+        media: normalizeMediaList(next.media || []),
+        descriptionHtml: shop.sanitizeRichText ? shop.sanitizeRichText(next.descriptionHtml || '') : (next.descriptionHtml || '')
+      };
+      hydrateFields();
+    }
+
+    function clearValidation() {
+      form.querySelectorAll('[aria-invalid="true"]').forEach((item) => item.removeAttribute('aria-invalid'));
+      form.querySelectorAll('[data-error-for]').forEach((item) => {
+        item.textContent = '';
+      });
+    }
+
+    function setFieldError(field, message) {
+      const input = form.querySelector(`[data-field="${field}"]`);
+      const error = form.querySelector(`[data-error-for="${field}"]`);
+      if (input) input.setAttribute('aria-invalid', 'true');
+      if (error) error.textContent = message;
+    }
+
+    function validateProduct(product) {
+      const errors = {};
+      if (!product.name || product.name.length < 2) errors.name = 'Informe o nome.';
+      if (!product.cat) errors.cat = 'Selecione a categoria.';
+      if (!product.regularPrice || product.regularPrice <= 0) errors.price = 'Informe um preco valido.';
+      if (product.promotionalPrice && product.promotionalPrice >= product.regularPrice) {
+        errors.promotionalPrice = 'Use um valor menor que o preco.';
+      }
+      if (!product.sku) errors.sku = 'Informe o SKU.';
+      if (!Number.isFinite(product.stock) || product.stock < 0) errors.stock = 'Informe o estoque.';
+      return errors;
+    }
+
+    function renderMediaPreviews() {
+      syncMediaFields();
+
+      if (!formState.media.length) {
+        mediaPreviewList.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Nenhuma midia adicionada.</div>';
+        return;
+      }
+
+      mediaPreviewList.innerHTML = formState.media.map((item) => {
+        const src = resolveAdminMediaSrc(item.src);
+        const safeSrc = shop.escapeHtml(src);
+        const safeId = shop.escapeHtml(item.id);
+        const safeName = shop.escapeHtml(item.name);
+        const media = item.type === 'video'
+          ? `<video src="${safeSrc}" muted playsinline controls></video>`
+          : `<img src="${safeSrc}" alt="${safeName}" loading="lazy" decoding="async">`;
+
+        return `
+          <article class="media-preview ${item.isPrimary ? 'is-primary' : ''}">
+            ${item.isPrimary ? '<span class="media-badge">Principal</span>' : ''}
+            <div class="media-frame">${media}</div>
+            <div class="media-meta">
+              <span class="media-name">${safeName}</span>
+              <span class="media-actions">
+                <button class="mini-button" type="button" data-primary-media="${safeId}" aria-label="Marcar como principal" title="Marcar como principal">
+                  <i data-lucide="star" style="width:15px;height:15px;"></i>
+                </button>
+                <button class="mini-button danger" type="button" data-remove-media="${safeId}" aria-label="Remover imagem" title="Remover imagem">
+                  <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                </button>
+              </span>
+            </div>
+          </article>`;
+      }).join('');
+
+      mediaPreviewList.querySelectorAll('[data-primary-media]').forEach((button) => {
+        button.addEventListener('click', () => {
+          formState.media = formState.media.map((item) => ({ ...item, isPrimary: item.id === button.dataset.primaryMedia }));
+          renderMediaPreviews();
+        });
+      });
+
+      mediaPreviewList.querySelectorAll('[data-remove-media]').forEach((button) => {
+        const id = button.dataset.removeMedia;
+        button.addEventListener('click', () => {
+          const wasPrimary = formState.media.find((item) => item.id === id && item.isPrimary);
+          formState.media = formState.media.filter((item) => item.id !== id);
+          if (wasPrimary && formState.media[0]) formState.media[0].isPrimary = true;
+          renderMediaPreviews();
+        });
+      });
+
+      refreshIcons();
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Nao foi possivel ler o arquivo.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addMediaFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+          showToast('Arquivo ignorado: use imagem ou video.');
+          continue;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Cada midia deve ter ate 5MB.');
+          continue;
+        }
+
+        try {
+          const src = await readFileAsDataUrl(file);
+          const hasPrimary = formState.media.some((item) => item.isPrimary);
+          formState.media.push({
+            id: `media-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            type: mediaTypeFromSrc(src, file.type),
+            src,
+            name: file.name,
+            isPrimary: !hasPrimary && formState.media.length === 0
+          });
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+
+      if (formState.media.length && !formState.media.some((item) => item.isPrimary)) {
+        formState.media[0].isPrimary = true;
+      }
+
+      renderMediaPreviews();
+    }
+
+    function syncEditor() {
+      formState.descriptionHtml = shop.sanitizeRichText
+        ? shop.sanitizeRichText(descriptionEditor.innerHTML)
+        : descriptionEditor.innerHTML;
+      formState.fields.description = descriptionEditor.textContent.trim();
+      descriptionTextarea.value = formState.fields.description;
+    }
+
+    function collectFormProduct() {
+      syncEditor();
+      syncMediaFields();
+
+      const regularPrice = parseMoney(formState.fields.price);
+      const promotionalPrice = parseMoney(formState.fields.promotionalPrice);
+      const primary = getPrimaryMedia();
+
+      return {
+        id: formState.fields.id,
+        name: String(formState.fields.name || '').trim(),
+        cat: formState.fields.cat,
+        brand: String(formState.fields.brand || '').trim() || 'Ciclodandi',
+        regularPrice,
+        promotionalPrice,
+        price: promotionalPrice || regularPrice,
+        oldPrice: promotionalPrice ? regularPrice : null,
+        stock: Number(formState.fields.stock || 0),
+        sku: String(formState.fields.sku || '').trim(),
+        active: Boolean(formState.fields.active),
+        description: formState.fields.description,
+        descriptionHtml: formState.descriptionHtml,
+        image: primary ? primary.src : '',
+        media: formState.media.map((item) => ({
+          id: item.id,
+          type: item.type,
+          src: item.src,
+          name: item.name,
+          isPrimary: item.isPrimary
+        })),
+        icon: categoryIcon(formState.fields.cat),
+        tag: formState.fields.cat === 'eletrica' ? 'Eletrica' : 'Novo',
+        specs: {
+          autonomia: formState.fields.specAutonomia,
+          velocidade: formState.fields.specVelocidade,
+          motor: formState.fields.specMotor,
+          bateria: formState.fields.specBateria,
+          carga: formState.fields.specCarga,
+          peso: formState.fields.specPeso,
+          garantia: formState.fields.specGarantia,
+          cor: formState.fields.specCor
+        },
+        features: Array.from(document.querySelectorAll('input[name="feature"]:checked')).map((item) => item.value)
+      };
+    }
+
+    function getProductMedia(product) {
+      if (Array.isArray(product.media) && product.media.length) return normalizeMediaList(product.media);
+      if (product.image) {
+        return normalizeMediaList([{
+          id: `media-${product.id || Date.now()}-0`,
+          type: mediaTypeFromSrc(product.image),
+          src: product.image,
+          name: product.name || 'Produto',
+          isPrimary: true
+        }]);
+      }
+      return [];
+    }
+
+    function resetForm() {
+      setFormState();
+      document.querySelectorAll('input[name="feature"]').forEach((input) => {
+        input.checked = false;
+      });
+      uploadInput.value = '';
+    }
+
+    async function renderProductList() {
+      const listSection = document.getElementById('lista-produtos');
+      if (isSeller()) {
+        if (listSection) listSection.classList.add('hidden');
+        return;
+      }
+      if (listSection) listSection.classList.remove('hidden');
+
+      const list = document.getElementById('admin-products-list');
+      list.innerHTML = '<div class="empty-state">Carregando produtos do banco...</div>';
+
+      let products = [];
+      try {
+        products = await fetchAdminProducts();
+      } catch (error) {
+        list.innerHTML = `<div class="empty-state">${shop.escapeHtml(error.message || 'Nao foi possivel carregar os produtos.')}</div>`;
+        return;
+      }
+
+      if (!products.length) {
+        list.innerHTML = '<div class="empty-state">Nenhum produto cadastrado no banco ainda.</div>';
+        return;
+      }
+
+      list.innerHTML = products.map((product) => {
+        const media = getProductMedia(product);
+        const primary = getPrimaryMedia(media);
+        const src = primary ? resolveAdminMediaSrc(primary.src) : '';
+        const safeSrc = shop.escapeHtml(src);
+        const mediaTag = primary && primary.type === 'video'
+          ? `<video src="${safeSrc}" muted playsinline></video>`
+          : (src ? `<img src="${safeSrc}" alt="${shop.escapeHtml(product.name)}" loading="lazy" decoding="async">` : `<i data-lucide="${product.icon || 'package'}" style="width:24px;height:24px;"></i>`);
+        const status = product.active === false ? 'Inativo' : 'Ativo';
+          const url = shop.getProductUrl({ id: product.id, source: product.source || 'database' });
+
+        return `
+          <article class="product-row">
+            <div class="product-thumb">${mediaTag}</div>
+            <div class="product-info">
+              <strong>${shop.escapeHtml(product.name || 'Produto sem nome')}</strong>
+              <span>${shop.getCategoryLabel(product.cat)} / ${shop.formatMoney(product.price)} / ${status}</span>
+            </div>
+            <div class="product-actions">
+              <a class="mini-button" href="${url}" aria-label="Abrir produto" title="Abrir produto"><i data-lucide="external-link" style="width:15px;height:15px;"></i></a>
+              <button class="mini-button" type="button" data-edit="${shop.escapeHtml(product.id)}" aria-label="Editar" title="Editar"><i data-lucide="pencil" style="width:15px;height:15px;"></i></button>
+              <button class="mini-button danger" type="button" data-delete="${shop.escapeHtml(product.id)}" aria-label="Excluir" title="Excluir"><i data-lucide="trash-2" style="width:15px;height:15px;"></i></button>
+            </div>
+          </article>`;
+      }).join('');
+
+      list.querySelectorAll('[data-edit]').forEach((button) => {
+        button.addEventListener('click', () => loadProduct(button.dataset.edit));
+      });
+
+      list.querySelectorAll('[data-delete]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          if (!window.confirm('Excluir este produto?')) return;
+          try {
+            await deleteProductFromDatabase(button.dataset.delete);
+            await renderProductList();
+            if (window.CiclodandiShop && window.CiclodandiShop.loadProducts) {
+              await window.CiclodandiShop.loadProducts({ force: true });
+            }
+            showToast('Produto excluido do banco.');
+          } catch (error) {
+            showToast(error.message || 'Nao foi possivel excluir.');
+          }
+        });
+      });
+
+      refreshIcons();
+    }
+
+    function loadProduct(id) {
+      const product = adminProducts.find((item) => String(item.id) === String(id));
+      if (!product) return;
+
+      const regularPrice = product.regularPrice || product.oldPrice || product.price || '';
+      const promotionalPrice = product.promotionalPrice || (product.oldPrice ? product.price : '') || '';
+      const specs = product.specs || {};
+
+      setFormState({
+        fields: {
+          id: product.id,
+          image: product.image || '',
+          name: product.name || '',
+          cat: product.cat || 'eletrica',
+          brand: product.brand || 'Ciclodandi',
+          price: regularPrice,
+          promotionalPrice,
+          sku: product.sku || '',
+          stock: String(product.stock || 0),
+          active: product.active !== false,
+          description: product.description || '',
+          specAutonomia: specs.autonomia || '',
+          specVelocidade: specs.velocidade || '',
+          specMotor: specs.motor || '',
+          specBateria: specs.bateria || '',
+          specCarga: specs.carga || '',
+          specPeso: specs.peso || '',
+          specGarantia: specs.garantia || '',
+          specCor: specs.cor || ''
+        },
+        media: getProductMedia(product),
+        descriptionHtml: product.descriptionHtml || shop.escapeHtml(product.description || '')
+      });
+
+      document.querySelectorAll('input[name="feature"]').forEach((input) => {
+        input.checked = (product.features || []).includes(input.value);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function boot() {
+      const logged = Boolean(getAdminSession()?.token);
+      loginScreen.classList.toggle('hidden', logged);
+      adminApp.classList.toggle('hidden', !logged);
+      updateCategoryOptions();
+      if (logged) {
+        applyAdminRoleUi();
+        const hashMap = {
+          dashboard: 'dashboard',
+          produtos: 'products',
+          categorias: 'categories',
+          pedidos: 'orders',
+          clientes: 'customers',
+          cupons: 'coupons',
+          avaliacoes: 'reviews',
+          financeiro: 'finance',
+          relatorios: 'reports',
+          usuarios: 'users',
+          configuracoes: 'settings'
+        };
+        const hash = window.location.hash.replace('#', '');
+        await showAdminView(normalizeAdminView(hashMap[hash] || currentView || 'products'));
+      }
+      refreshIcons();
+    }
+
+    form.querySelectorAll('[data-field]').forEach((input) => {
+      const eventName = input.type === 'checkbox' || input.tagName === 'SELECT' ? 'change' : 'input';
+      input.addEventListener(eventName, () => {
+        const field = input.dataset.field;
+        formState.fields[field] = input.type === 'checkbox' ? input.checked : input.value;
+        const error = form.querySelector(`[data-error-for="${field}"]`);
+        if (error) error.textContent = '';
+        input.removeAttribute('aria-invalid');
+      });
+    });
+
+    document.querySelectorAll('[data-editor-command]').forEach((button) => {
+      button.addEventListener('click', () => {
+        descriptionEditor.focus();
+        const command = button.dataset.editorCommand;
+        if (command === 'createLink') {
+          const url = window.prompt('URL do link');
+          if (url) document.execCommand(command, false, url);
+        } else {
+          document.execCommand(command, false, null);
+        }
+        syncEditor();
+      });
+    });
+
+    descriptionEditor.addEventListener('input', syncEditor);
+
+    uploadInput.addEventListener('change', async (event) => {
+      await addMediaFiles(event.target.files);
+      event.target.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      uploadArea.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadArea.classList.add('is-dragging');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+      uploadArea.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        uploadArea.classList.remove('is-dragging');
+      });
+    });
+
+    uploadArea.addEventListener('drop', (event) => {
+      addMediaFiles(event.dataTransfer.files);
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(event.currentTarget);
+      try {
+        await loginAdmin(formData.get('email'), formData.get('password'));
+        showLoginError('');
+        await boot();
+      } catch (error) {
+        showLoginError(error.message);
+      }
+    });
+
+    document.getElementById('admin-logout').addEventListener('click', async () => {
+      clearAdminSession();
+      await boot();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearValidation();
+
+      const product = collectFormProduct();
+      const errors = validateProduct(product);
+
+      if (Object.keys(errors).length) {
+        Object.entries(errors).forEach(([field, message]) => setFieldError(field, message));
+        showToast('Revise os campos obrigatorios.');
+        return;
+      }
+
+      try {
+        await saveProductToDatabase(product);
+        resetForm();
+        await renderProductList();
+        if (window.CiclodandiShop && window.CiclodandiShop.loadProducts) {
+          await window.CiclodandiShop.loadProducts({ force: true });
+        }
+        showToast('Produto salvo no banco e publicado na loja.');
+      } catch (error) {
+        showToast(error.message || 'Nao foi possivel salvar.');
+      }
+    });
+
+    document.getElementById('cancel-edit').addEventListener('click', resetForm);
+
+    document.querySelectorAll('[data-admin-nav]').forEach((link) => {
+      link.addEventListener('click', async (event) => {
+        event.preventDefault();
+        await showAdminView(link.dataset.adminNav);
+      });
+    });
+
+    setFormState();
+    boot();
+  </script>
+  <script src="../assets/js/theme-toggle.js"></script>
+</body>
+</html>
